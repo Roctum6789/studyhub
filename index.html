@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
@@ -204,16 +203,37 @@ async function quickAddSubject(){
   await loadData();
 }
 
-function renderMath(el){
-  if (!el || typeof renderMathInElement !== "function") return;
-  try { renderMathInElement(el, { delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}], throwOnError:false, strict:false }); } catch {}
+/* ---------- МАТЕМАТИКА (ПРЯМОЙ РЕНДЕР KATEX + АВТОПОЧИНКА ГРАНИЦ) ---------- */
+const MATH_RE = /\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$|\\\[([\s\S]+?)\\\]|\\\(([^\n]+?)\\\)/g;
+function fixMath(s){
+  return String(s ?? "")
+    .replace(/\$\$([^$\n]+?)\$(?!\$)/g, (_, b) => `$$${b}$$`)
+    .replace(/(^|[\s(])\$([^$\n]+?)\$\$(?=[\s.,;:!?)|]|$)/gm, (_, p, b) => `${p}$$${b}$$`);
+}
+function katexHtml(tex, display){
+  if (window.katex && typeof katex.renderToString === "function") {
+    try { return katex.renderToString(tex.trim(), { displayMode: display, throwOnError: false, strict: false }); } catch {}
+  }
+  return esc(display ? `$$${tex}$$` : `$${tex}$`);
+}
+function extractMathSlots(str, slots){
+  return fixMath(str).replace(MATH_RE, (_, d1, i1, d2, i2) => {
+    const idx = slots.length;
+    slots.push(d1 !== undefined ? { tex: d1, d: true } : d2 !== undefined ? { tex: d2, d: true } : { tex: i1 ?? i2, d: false });
+    return `@@M${idx}@@`;
+  });
+}
+function textWithMath(str){
+  const slots = [];
+  return esc(extractMathSlots(str, slots)).replace(/@@M(\d+)@@/g, (_, i) => {
+    const s = slots[Number(i)]; return katexHtml(s.tex, s.d);
+  });
 }
 
 function mdToHtml(md, images){
   const slots = [];
-  let text = String(md || "").replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, m => { slots.push(m); return `@@MATH_${slots.length-1}@@`; });
-  let h = esc(text);
-  h = h.replace(/((?:^\|.*\|$\n?){2,})/gm, block => {
+  let h = esc(extractMathSlots(md, slots));
+  h = h.replace(/((?:^[ \t]*\|.*\|[ \t]*$\n?){2,})/gm, block => {
     const lines = block.trim().split("\n").map(l => l.trim());
     if (lines.length < 2 || !/^\|[\s:|-]+\|$/.test(lines[1])) return block;
     const row = l => l.slice(1,-1).split("|").map(c => c.trim());
@@ -231,7 +251,7 @@ function mdToHtml(md, images){
   h = h.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`(.*?)`/g,"<code>$1</code>");
   h = h.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul>${m}</ul>`);
   h = h.replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
-  return h.replace(/@@MATH_(\d+)@@/g, (_,i)=>esc(slots[Number(i)]));
+  return h.replace(/@@M(\d+)@@/g, (_,i)=>{ const s=slots[Number(i)]; return katexHtml(s.tex, s.d); });
 }
 function zoomSrc(src){ $("#imgModalPic").src = src; $("#imgModal").classList.add("on"); }
 
@@ -273,7 +293,7 @@ function renderQs(){
     const md = noteMode === "full" ? (n.full_md || n.summary_md || "") : (n.short_md || n.tldr || "");
     bodyHtml = mdToHtml(md, n.images);
     if (noteMode === "full" && (n.key_terms || []).length) {
-      bodyHtml += `<h3>Ключевые термины</h3><div class="terms">${n.key_terms.map(t=>`<div class="term"><b>${esc(t.term)}</b><div>${esc(t.definition)}</div></div>`).join("")}</div>`;
+      bodyHtml += `<h3>Ключевые термины</h3><div class="terms">${n.key_terms.map(t=>`<div class="term"><b>${textWithMath(t.term)}</b><div>${textWithMath(t.definition)}</div></div>`).join("")}</div>`;
     }
     const imgs = n.images || [], used = new Set([...md.matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1])));
     const unused = imgs.map((im,i)=>({im,i})).filter(x=>!used.has(x.i));
@@ -304,7 +324,6 @@ function renderQs(){
       <div class="body">${bodyHtml}</div>
     </div>
     <div class="pager">${prev?`<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>`:`<span></span>`}${next?`<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>`:`<span></span>`}</div>`;
-  renderMath(qcard);
 }
 
 function buildCardsHtml(note){
@@ -314,7 +333,7 @@ function buildCardsHtml(note){
   if (pool.length) {
     if (studyIdx >= pool.length) studyIdx = 0;
     const c = pool[studyIdx];
-    stage = `<div class="f-stage"><div class="f-card" onclick="flipped=!flipped;renderQs();"><div class="f-lbl">${flipped?'Ответ':'Вопрос'} · ${studyIdx+1} из ${pool.length} (нажми)</div><div class="f-txt">${esc(flipped?c.answer:c.question)}</div></div>
+    stage = `<div class="f-stage"><div class="f-card" onclick="flipped=!flipped;renderQs();"><div class="f-lbl">${flipped?'Ответ':'Вопрос'} · ${studyIdx+1} из ${pool.length} (нажми)</div><div class="f-txt">${textWithMath(flipped?c.answer:c.question)}</div></div>
       <div class="f-ctrl"><button class="btn" onclick="studyIdx=(studyIdx-1+${pool.length})%${pool.length};flipped=false;renderQs();">← Назад</button>
       <button class="btn ${c.known?'':'ok'}" onclick="toggleCardKnown('${c.id}')">${c.known?'↺ Повторить':'✓ Знаю'}</button>
       <button class="btn" onclick="studyIdx=(studyIdx+1)%${pool.length};flipped=false;renderQs();">Вперёд →</button></div></div>`;
@@ -329,7 +348,7 @@ function buildCardsHtml(note){
       <button class="btn" onclick="addManualCard('${note.id}')">+ Добавить карточку</button>
     </div>
     <div style="margin-top:14px"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">Список (${base.length})</div>
-      ${base.map(c=>`<div class="c-row"><div><b>${c.known?'✅ ':''}${esc(c.question)}</b><div class="muted" style="font-size:14px">${esc(c.answer)}</div></div><button class="btn bad" style="padding:4px 9px;font-size:12px" onclick="delCard('${c.id}')">✕</button></div>`).join("") || `<div class="muted">Пусто</div>`}
+      ${base.map(c=>`<div class="c-row"><div><b>${c.known?'✅ ':''}${textWithMath(c.question)}</b><div class="muted" style="font-size:14px">${textWithMath(c.answer)}</div></div><button class="btn bad" style="padding:4px 9px;font-size:12px" onclick="delCard('${c.id}')">✕</button></div>`).join("") || `<div class="muted">Пусто</div>`}
     </div>`;
 }
 
@@ -388,7 +407,6 @@ function renderExam(){
       <div class="rate" style="margin:6px 0 10px"><span class="muted" style="font-size:14px">Как написал?</span>${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateExam('${n.id}','${k}')">${t}</button>`).join("")}</div>
       <div class="body">${mdToHtml(n.short_md||n.tldr||"",n.images)}</div>
       <p style="margin-bottom:0"><button class="btn" onclick="curNoteId='${n.id}';noteMode='full';show('qs');">Открыть полный ответ</button></p></div>`).join("");
-    renderMath($("#examAns"));
   }
 }
 async function rateExam(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=r; await dbPut("notes",n); } renderExam(); }
@@ -443,10 +461,8 @@ async function extractZipImgs(zip,prefix){
 function bufToB64(buf){ const b=new Uint8Array(buf); let s=""; for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000)); return btoa(s); }
 
 const OFFICE_MIMES = {
-  doc: "application/msword",
-  ppt: "application/vnd.ms-powerpoint",
-  odt: "application/vnd.oasis.opendocument.text",
-  odp: "application/vnd.oasis.opendocument.presentation"
+  doc: "application/msword", ppt: "application/vnd.ms-powerpoint",
+  odt: "application/vnd.oasis.opendocument.text", odp: "application/vnd.oasis.opendocument.presentation"
 };
 
 async function extractFileContent(file){
@@ -559,15 +575,15 @@ async function processFile(){
 
     let figHint = "";
     if (images.length) figHint = `Приложено ${images.length} схем ([[FIG_0]]...[[FIG_${images.length-1}]]). Вставляй [[FIG_номер]] в текст и поясняй схему.`;
-    else if (pageCanvases.length) figHint = `Приложено ${pageCanvases.length} страниц PDF (${pageCanvases.map((p,i)=>`индекс ${i} = стр.${p.pageNum}`).join(", ")}). Если на них есть схемы, графики или чертежи — добавь их в массив cropped_figures: укажи page_index (0..${pageCanvases.length-1}), caption (короткое название) и box_2d [ymin,xmin,ymax,xmax] (0..1000) СТРОГО вокруг самой схемы/графика с подписью (БЕЗ окружающего текста статьи!). Вставляй [[FIG_0]], [[FIG_1]] в нужное место full_markdown (индекс по порядку cropped_figures).`;
+    else if (pageCanvases.length) figHint = `Приложено ${pageCanvases.length} страниц PDF (${pageCanvases.map((p,i)=>`индекс ${i} = стр.${p.pageNum}`).join(", ")}). Если на них есть схемы, графики или чертежи — добавь их в cropped_figures: укажи page_index (0..${pageCanvases.length-1}), caption (название) и box_2d [ymin,xmin,ymax,xmax] (0..1000) СТРОГО вокруг самой схемы с подписью (БЕЗ окружающего текста!). Вставляй [[FIG_0]], [[FIG_1]] в нужное место full_markdown.`;
 
     const prompt = `Ты — опытный преподаватель. Составь структурированный конспект по файлу "${file.name}" на русском языке.
 1. title: короткое понятное название темы.
-2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы и теги:
+2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк внутри ячеек!) и теги:
    - [def]**Термин** — определение.[/def]
    - [tip]Частая ошибка / что не путать.[/tip]
    - [key]Главный вывод по теме.[/key]
-   Все формулы пиши строго в LaTeX ($...$ и $$...$$), русские индексы бери в \\text{...} (например Z_{\\text{н}}). ${figHint}
+   Все формулы пиши строго в LaTeX с парными знаками ($...$ для строчных и $$...$$ для блочных, не смешивай $$ и $!), русские индексы бери в \\text{...} (например Z_{\\text{н}}). ${figHint}
 3. short_markdown: выжимка «Для карточки» (определения, цепочка формул и вывод в LaTeX).
 4. key_terms: 5–10 терминов с определениями.
 5. flashcards: 8–12 блиц-карточек (вопрос и ответ, формулы в LaTeX).`;
@@ -629,7 +645,7 @@ async function moreCards(noteId){
     const exist=allCards.filter(c=>c.note_id===noteId).map(c=>c.question).join("\n- ");
     const src=(n.raw_text||"").length>200?n.raw_text:(n.full_md||n.summary_md||"");
     const schema={type:"OBJECT",properties:{flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}}},required:["flashcards"]};
-    const ai=await callGemini("gemini-3.5-flash-lite",[{text:`Создай 6 НОВЫХ карточек вопрос-ответ (формулы в LaTeX $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,100000)}`}],schema);
+    const ai=await callGemini("gemini-3.5-flash-lite",[{text:`Создай 6 НОВЫХ карточек вопрос-ответ (формулы в LaTeX с парными $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,100000)}`}],schema);
     for(const c of (ai.flashcards||[])) await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
     await loadData();
   } catch(e){ alert(e.message); } finally{ btn.disabled=false; btn.textContent="+ Ещё 6 (ИИ)"; }
