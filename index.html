@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>StudyHub — Конспекты и карточки</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg:#0f172a; --surface:#1e293b; --s2:#273549; --text:#f8fafc;
+      --muted:#94a3b8; --accent:#6366f1; --ah:#818cf8; --ok:#22c55e;
+      --err:#ef4444; --border:#334155; --r:14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .layout { display:flex; min-height:100vh; }
+    .sidebar { width:265px; background:var(--surface); border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; gap:12px; flex-shrink:0; }
+    .logo { font-size:20px; font-weight:800; }
+    .subjects { display:flex; flex-direction:column; gap:6px; }
+    .sub-btn { display:flex; align-items:center; justify-content:space-between; width:100%; padding:10px 12px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--text); cursor:pointer; font-size:14px; text-align:left; }
+    .sub-btn:hover { background:var(--s2); }
+    .sub-btn.active { background:rgba(99,102,241,0.18); border-color:var(--accent); font-weight:600; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:8px; flex-shrink:0; }
+    .sub-name { display:flex; align-items:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .badge { font-size:11px; background:var(--s2); color:var(--muted); padding:2px 7px; border-radius:99px; margin-left:6px; }
+    .add-sub { display:flex; gap:6px; }
+    input, select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:14px; font-family:inherit; width:100%; }
+    .btn { background:var(--accent); color:#fff; border:none; border-radius:10px; padding:10px 14px; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn:hover { background:var(--ah); }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-ghost { background:var(--s2); color:var(--text); }
+    .btn-err { background:rgba(239,68,68,0.18); color:#fca5a5; }
+    .btn-ok { background:rgba(34,197,94,0.2); color:#86efac; }
+    .main { flex:1; padding:22px; max-width:960px; margin:0 auto; width:100%; }
+    .top-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+    .tabs { display:flex; gap:6px; background:var(--surface); padding:6px; border-radius:12px; margin-bottom:18px; overflow-x:auto; }
+    .tab { flex:1; text-align:center; padding:10px 12px; border-radius:8px; border:none; background:transparent; color:var(--muted); font-weight:600; font-size:14px; cursor:pointer; white-space:nowrap; }
+    .tab.active { background:var(--accent); color:#fff; }
+    .box { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:18px; margin-bottom:14px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    .drop { border:2px dashed var(--border); border-radius:var(--r); padding:20px; text-align:center; margin-bottom:12px; background:rgba(15,23,42,0.45); }
+    .note-item { background:var(--surface); border:1px solid var(--border); border-radius:var(--r); padding:16px; margin-bottom:10px; cursor:pointer; }
+    .note-item:hover { border-color:var(--accent); }
+    .note-title { font-weight:700; font-size:16px; margin-bottom:4px; }
+    .meta { font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .md h1,.md h2,.md h3 { margin:14px 0 8px; }
+    .md h2 { font-size:19px; border-bottom:1px solid var(--border); padding-bottom:4px; }
+    .md h3 { font-size:16px; color:var(--ah); }
+    .md ul { padding-left:20px; }
+    .md li { margin-bottom:5px; }
+    .md code { background:var(--bg); padding:2px 6px; border-radius:6px; font-size:13px; }
+    .terms { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+    .term { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .term b { color:var(--ah); display:block; margin-bottom:4px; }
+    .f-stage { margin:16px auto; max-width:540px; }
+    .f-card { background:linear-gradient(145deg,#1e293b,#263449); border:1px solid var(--border); border-radius:18px; min-height:210px; padding:26px 20px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; cursor:pointer; user-select:none; }
+    .f-lbl { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:10px; }
+    .f-txt { font-size:18px; font-weight:600; }
+    .f-ctrl { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .raw { white-space:pre-wrap; font-size:13px; color:#cbd5e1; background:var(--bg); padding:14px; border-radius:10px; max-height:440px; overflow-y:auto; }
+    .msg { padding:12px; border-radius:10px; margin-top:10px; font-size:14px; background:rgba(99,102,241,0.15); border:1px solid var(--accent); }
+    .hidden { display:none !important; }
+    @media (max-width:768px) {
+      .layout { flex-direction:column; }
+      .sidebar { width:100%; border-right:none; border-bottom:1px solid var(--border); padding:12px; }
+      .subjects { flex-direction:row; overflow-x:auto; padding-bottom:4px; }
+      .sub-btn { width:auto; flex-shrink:0; }
+      .main { padding:12px; }
+      .grid2 { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">📚 StudyHub</div>
+    <div class="subjects" id="subjectsList"></div>
+    <div class="add-sub">
+      <input type="text" id="newSubName" placeholder="Новый предмет..." />
+      <input type="color" id="newSubColor" value="#6366f1" style="width:44px;padding:4px;cursor:pointer;" />
+      <button class="btn" onclick="addSubject()">+</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top-row">
+      <h2 id="curSubTitle" style="margin:0;">Загрузка...</h2>
+      <button class="btn btn-err" id="delSubBtn" onclick="deleteSubject()">Удалить предмет</button>
+    </div>
+
+    <div class="tabs" id="mainTabs">
+      <button class="tab active" onclick="switchTab('notes',this)">📝 Конспекты</button>
+      <button class="tab" onclick="switchTab('upload',this)">📤 Загрузить файл</button>
+      <button class="tab" onclick="switchTab('cards',this)">🃏 Карточки</button>
+      <button class="tab" onclick="switchTab('settings',this)">⚙️ Настройки</button>
+    </div>
+
+    <section id="tab-notes">
+      <div id="notesList"></div>
+      <div id="noteDetail" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="closeNote()">← Назад</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" id="moreCardsBtn" onclick="moreCards()">+ Ещё карточки (ИИ)</button>
+            <button class="btn btn-err" onclick="deleteNote()">Удалить</button>
+          </div>
+        </div>
+        <div class="box">
+          <h2 id="dTitle" style="margin-top:0;"></h2>
+          <div id="dMeta" class="meta"></div>
+          <div id="dTldr" class="msg" style="margin-bottom:14px;"></div>
+          <div class="tabs" style="background:var(--bg);">
+            <button class="tab active" onclick="switchSubtab('summary',this)">Выжимка</button>
+            <button class="tab" onclick="switchSubtab('terms',this)">Термины</button>
+            <button class="tab" onclick="switchSubtab('raw',this)">Текст файла</button>
+          </div>
+          <div id="sub-summary" class="md"></div>
+          <div id="sub-terms" class="terms hidden"></div>
+          <div id="sub-raw" class="raw hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-upload" class="hidden">
+      <div class="box">
+        <h3 style="margin-top:0;">Загрузка материала</h3>
+        <p style="color:var(--muted);font-size:14px;">Форматы: <b>PDF</b> (включая сканы), <b>PPTX</b> (презентации), <b>DOCX</b> (Word), <b>TXT / MD</b>.</p>
+        <div class="drop"><input type="file" id="fileInput" accept=".pdf,.pptx,.docx,.txt,.md" /></div>
+        <div class="grid2">
+          <div>
+            <label style="font-size:12px;color:var(--muted);">Подробность выжимки</label>
+            <select id="detailLevel">
+              <option value="short">Краткая шпаргалка</option>
+              <option value="standard" selected>Стандартный конспект</option>
+              <option value="detailed">Подробный разбор</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">Модель Gemini (бесплатная)</label>
+            <select id="modelChoice">
+              <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая, высокий лимит)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (умнее, ~20 запр./день)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" id="uploadBtn" style="width:100%;" onclick="processFile()">✨ Прочитать файл, сделать выжимку и карточки</button>
+        <div id="uploadMsg" class="msg hidden"></div>
+      </div>
+    </section>
+
+    <section id="tab-cards" class="hidden">
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h3 style="margin:0;">Тренажёр карточек</h3>
+          <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="onlyUnknown" style="width:auto;" onchange="renderStudy()" /> Только невыученные
+          </label>
+        </div>
+        <div id="studyArea"></div>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0;">Добавить свою карточку</h3>
+        <div class="grid2">
+          <input type="text" id="manQ" placeholder="Вопрос или термин..." />
+          <input type="text" id="manA" placeholder="Ответ или определение..." />
+        </div>
+        <button class="btn" onclick="addManualCard()">+ Сохранить карточку</button>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0;">Все карточки предмета (<span id="cardsCount">0</span>)</h3>
+        <div id="cardsList"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="box">
+        <h3 style="margin-top:0;">Ключ Gemini API</h3>
+        <p style="color:var(--muted);font-size:13px;">Вставь ключ из Google AI Studio. Он хранится только в твоём браузере.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." style="flex:1;min-width:200px;" />
+          <button class="btn" onclick="saveKey()">Сохранить ключ</button>
+        </div>
+        <div id="keyStatus" style="font-size:13px;color:var(--muted);margin-top:8px;"></div>
+      </div>
+      <div class="box">
+        <h3 style="margin-top:0;">Резервная копия и перенос на телефон</h3>
+        <p style="color:var(--muted);font-size:13px;">Все данные хранятся прямо в браузере. Можно скачать файл копии и открыть его на другом устройстве.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="exportBackup()">⬇ Скачать копию (.json)</button>
+          <label class="btn btn-ghost" style="cursor:pointer;">
+            ⬆ Загрузить копию
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(this)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const DB_NAME = "studyhub_db_v1";
+  let subjects = [], notes = [], cards = [], curSubId = null, curNote = null, studyIdx = 0, flipped = false;
+
+  const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const genId = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
+
+  function mdToHtml(md) {
+    let h = esc(md || "");
+    h = h.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");
+    h = h.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`(.*?)`/g,"<code>$1</code>");
+    h = h.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
+    return h.replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
+  }
+
+  function openDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains("subjects")) d.createObjectStore("subjects",{keyPath:"id"});
+        if (!d.objectStoreNames.contains("notes")) d.createObjectStore("notes",{keyPath:"id"});
+        if (!d.objectStoreNames.contains("cards")) d.createObjectStore("cards",{keyPath:"id"});
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function dbAll(store) {
+    const d = await openDb();
+    return new Promise((res, rej) => {
+      const q = d.transaction(store,"readonly").objectStore(store).getAll();
+      q.onsuccess = () => res(q.result || []);
+      q.onerror = () => rej(q.error);
+    });
+  }
+  async function dbPut(store, item) {
+    const d = await openDb();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store,"readwrite");
+      tx.objectStore(store).put(item);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function dbDel(store, id) {
+    const d = await openDb();
+    return new Promise((res, rej) => {
+      const tx = d.transaction(store,"readwrite");
+      tx.objectStore(store).delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+
+  async function refreshAll() {
+    subjects = await dbAll("subjects");
+    if (subjects.length === 0) {
+      const def = { id: genId(), name: "Общие материалы", color: "#6366f1", created_at: new Date().toISOString() };
+      await dbPut("subjects", def);
+      subjects = [def];
+    }
+    subjects.sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
+    if (!curSubId || !subjects.find(s => s.id === curSubId)) curSubId = subjects[0].id;
+
+    const allNotes = await dbAll("notes");
+    const allCards = await dbAll("cards");
+
+    document.getElementById("subjectsList").innerHTML = subjects.map(s => {
+      const nc = allNotes.filter(n => n.subject_id === s.id).length;
+      const cc = allCards.filter(c => c.subject_id === s.id).length;
+      return `<button class="sub-btn ${s.id===curSubId?'active':''}" onclick="selectSub('${s.id}')">
+        <span class="sub-name"><span class="dot" style="background:${esc(s.color)}"></span>${esc(s.name)}</span>
+        <span class="badge">${nc}/${cc}</span></button>`;
+    }).join("");
+
+    const cur = subjects.find(s => s.id === curSubId);
+    document.getElementById("curSubTitle").textContent = cur ? cur.name : "";
+    document.getElementById("delSubBtn").style.display = subjects.length > 1 ? "inline-block" : "none";
+
+    notes = allNotes.filter(n => n.subject_id === curSubId).sort((a,b) => (b.created_at||"").localeCompare(a.created_at||""));
+    cards = allCards.filter(c => c.subject_id === curSubId).sort((a,b) => Number(a.known)-Number(b.known) || (b.created_at||"").localeCompare(a.created_at||""));
+
+    renderNotes();
+    renderStudy();
+    renderCardsList();
+  }
+
+  function selectSub(id) { curSubId = id; closeNote(); refreshAll(); }
+
+  async function addSubject() {
+    const inp = document.getElementById("newSubName");
+    const name = inp.value.trim();
+    if (!name) return;
+    const item = { id: genId(), name, color: document.getElementById("newSubColor").value, created_at: new Date().toISOString() };
+    await dbPut("subjects", item);
+    inp.value = "";
+    curSubId = item.id;
+    await refreshAll();
+  }
+
+  async function deleteSubject() {
+    if (!confirm("Удалить предмет со всеми конспектами и карточками?")) return;
+    await dbDel("subjects", curSubId);
+    for (const n of notes) await dbDel("notes", n.id);
+    for (const c of cards) await dbDel("cards", c.id);
+    curSubId = null;
+    await refreshAll();
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll("#mainTabs .tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    ["notes","upload","cards","settings"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== name));
+  }
+
+  function renderNotes() {
+    const box = document.getElementById("notesList");
+    if (!notes.length) {
+      box.innerHTML = `<div class="box" style="color:var(--muted);text-align:center;">Пока нет конспектов. Нажми <b>«Загрузить файл»</b>!</div>`;
+      return;
+    }
+    box.innerHTML = notes.map(n => `
+      <div class="note-item" onclick="openNote('${n.id}')">
+        <div class="note-title">${esc(n.title)}</div>
+        <div class="meta">📄 ${esc(n.filename)}</div>
+        <div style="font-size:14px;color:#cbd5e1;">${esc(n.tldr)}</div>
+      </div>`).join("");
+  }
+
+  function openNote(id) {
+    curNote = notes.find(n => n.id === id);
+    if (!curNote) return;
+    document.getElementById("notesList").classList.add("hidden");
+    document.getElementById("noteDetail").classList.remove("hidden");
+    document.getElementById("dTitle").textContent = curNote.title;
+    document.getElementById("dMeta").textContent = "Файл: " + curNote.filename;
+    document.getElementById("dTldr").innerHTML = "<b>Главное:</b> " + esc(curNote.tldr);
+    document.getElementById("sub-summary").innerHTML = mdToHtml(curNote.summary_md);
+    document.getElementById("sub-terms").innerHTML = (curNote.key_terms||[]).length
+      ? curNote.key_terms.map(t => `<div class="term"><b>${esc(t.term)}</b><div style="font-size:14px;">${esc(t.definition)}</div></div>`).join("")
+      : `<div style="color:var(--muted)">Термины не выделены</div>`;
+    document.getElementById("sub-raw").textContent = curNote.raw_text;
+  }
+  function closeNote() {
+    curNote = null;
+    document.getElementById("noteDetail").classList.add("hidden");
+    document.getElementById("notesList").classList.remove("hidden");
+  }
+  function switchSubtab(name, btn) {
+    btn.parentElement.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    ["summary","terms","raw"].forEach(t => document.getElementById("sub-"+t).classList.toggle("hidden", t !== name));
+  }
+  async function deleteNote() {
+    if (!curNote || !confirm("Удалить конспект и его карточки?")) return;
+    await dbDel("notes", curNote.id);
+    for (const c of cards.filter(x => x.note_id === curNote.id)) await dbDel("cards", c.id);
+    closeNote();
+    await refreshAll();
+  }
+
+  // --- ЧТЕНИЕ ФАЙЛОВ В БРАУЗЕРЕ ---
+  function bufToBase64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function extractFileText(file) {
+    const ext = file.name.toLowerCase().split(".").pop();
+    const buf = await file.arrayBuffer();
+    if (ext === "pdf") {
+      const pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+      let pages = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const tc = await page.getTextContent();
+        const txt = tc.items.map(it => it.str).join(" ").trim();
+        if (txt) pages.push(`--- Страница ${i} ---\n${txt}`);
+      }
+      return { text: pages.join("\n\n"), pdfBuf: buf };
+    }
+    if (ext === "docx") {
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      return { text: res.value || "" };
+    }
+    if (ext === "pptx") {
+      const zip = await JSZip.loadAsync(buf);
+      const slidePaths = Object.keys(zip.files).filter(p => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
+        .sort((a,b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+      const dp = new DOMParser();
+      let slides = [];
+      for (let i = 0; i < slidePaths.length; i++) {
+        const xml = await zip.files[slidePaths[i]].async("string");
+        const doc = dp.parseFromString(xml, "application/xml");
+        const nodes = doc.getElementsByTagNameNS("*", "t");
+        const lines = Array.from(nodes).map(n => n.textContent.trim()).filter(Boolean);
+        if (lines.length) slides.push(`--- Слайд ${i+1} ---\n${lines.join("\n")}`);
+      }
+      return { text: slides.join("\n\n") };
+    }
+    if (ext === "txt" || ext === "md") {
+      try { return { text: new TextDecoder("utf-8", { fatal:true }).decode(buf) }; }
+      catch { return { text: new TextDecoder("windows-1251").decode(buf) }; }
+    }
+    throw new Error("Неподдерживаемый формат файла");
+  }
+
+  // --- GEMINI API ---
+  async function callGemini(model, parts, schema) {
+    const apiKey = localStorage.getItem("sh_gemini_key") || "";
+    if (!apiKey) throw new Error("Сначала вставь ключ Gemini во вкладке «Настройки»!");
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { temperature: 0.3, responseMimeType: "application/json", responseSchema: schema }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || "Ошибка Gemini API");
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!raw) throw new Error("Пустой ответ от Gemini");
+    return JSON.parse(raw);
+  }
+
+  async function processFile() {
+    const file = document.getElementById("fileInput").files[0];
+    if (!file) return alert("Сначала выбери файл!");
+    const btn = document.getElementById("uploadBtn");
+    const msg = document.getElementById("uploadMsg");
+    btn.disabled = true;
+    msg.classList.remove("hidden");
+    msg.textContent = "⏳ Читаю файл и отправляю в Gemini...";
+
+    try {
+      const { text, pdfBuf } = await extractFileText(file);
+      const detail = document.getElementById("detailLevel").value;
+      const model = document.getElementById("modelChoice").value;
+      const styles = {
+        short: "Сделай максимально краткую шпаргалку: только главные тезисы и выводы.",
+        standard: "Сделай сбалансированный структурированный конспект с заголовками и списками.",
+        detailed: "Сделай подробный учебный разбор со всеми деталями, примерами и связями."
+      };
+      const prompt = `Ты — преподаватель-наставник. Проанализируй материал из файла "${file.name}" и составь конспект на русском языке.\n1. title: короткое название темы.\n2. tldr: суть в 2-4 предложениях.\n3. summary_markdown: ${styles[detail]} Используй Markdown (##, ###, списки, **жирный**).\n4. key_terms: 5-12 терминов с краткими определениями.\n5. flashcards: 8-12 карточек (вопрос и ёмкий ответ).`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          title: { type: "STRING" },
+          tldr: { type: "STRING" },
+          summary_markdown: { type: "STRING" },
+          key_terms: { type: "ARRAY", items: { type: "OBJECT", properties: { term:{type:"STRING"}, definition:{type:"STRING"} }, required:["term","definition"] } },
+          flashcards: { type: "ARRAY", items: { type: "OBJECT", properties: { question:{type:"STRING"}, answer:{type:"STRING"} }, required:["question","answer"] } }
+        },
+        required: ["title","tldr","summary_markdown","key_terms","flashcards"]
+      };
+
+      let parts;
+      if (pdfBuf && text.trim().length < 80) {
+        parts = [{ inlineData: { mimeType: "application/pdf", data: bufToBase64(pdfBuf) } }, { text: prompt }];
+      } else {
+        if (!text.trim()) throw new Error("Не удалось извлечь текст из файла");
+        parts = [{ text: prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0, 280000) }];
+      }
+
+      const ai = await callGemini(model, parts, schema);
+      const noteId = genId();
+      await dbPut("notes", {
+        id: noteId, subject_id: curSubId, title: ai.title, filename: file.name,
+        raw_text: text.trim() ? text : "[Скан PDF: текст распознан через Gemini]",
+        tldr: ai.tldr, summary_md: ai.summary_markdown, key_terms: ai.key_terms || [],
+        created_at: new Date().toISOString()
+      });
+      for (const c of (ai.flashcards || [])) {
+        await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: noteId, question: c.question, answer: c.answer, known: false, created_at: new Date().toISOString() });
+      }
+      document.getElementById("fileInput").value = "";
+      msg.textContent = `✅ Готово! Конспект «${ai.title}» и ${(ai.flashcards||[]).length} карточек добавлены.`;
+      await refreshAll();
+    } catch (e) {
+      msg.textContent = "❌ " + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function moreCards() {
+    if (!curNote) return;
+    const btn = document.getElementById("moreCardsBtn");
+    btn.disabled = true; btn.textContent = "⏳ Генерирую...";
+    try {
+      const model = document.getElementById("modelChoice").value;
+      const exist = cards.filter(c => c.note_id === curNote.id).map(c => c.question).join("\n- ");
+      const src = curNote.raw_text.length > 200 ? curNote.raw_text : curNote.summary_md;
+      const schema = {
+        type: "OBJECT",
+        properties: { flashcards: { type: "ARRAY", items: { type: "OBJECT", properties: { question:{type:"STRING"}, answer:{type:"STRING"} }, required:["question","answer"] } } },
+        required: ["flashcards"]
+      };
+      const ai = await callGemini(model, [{ text: `Создай 6 НОВЫХ карточек вопрос-ответ по тексту, не повторяя эти вопросы:\n- ${exist}\n\nТекст:\n${src.slice(0,100000)}` }], schema);
+      for (const c of (ai.flashcards || [])) {
+        await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: curNote.id, question: c.question, answer: c.answer, known: false, created_at: new Date().toISOString() });
+      }
+      await refreshAll();
+      alert(`Добавлено новых карточек: ${(ai.flashcards||[]).length}`);
+    } catch (e) { alert(e.message); }
+    finally { btn.disabled = false; btn.textContent = "+ Ещё карточки (ИИ)"; }
+  }
+
+  // --- КАРТОЧКИ ---
+  function getPool() { return document.getElementById("onlyUnknown").checked ? cards.filter(c => !c.known) : cards; }
+  function renderStudy() {
+    const area = document.getElementById("studyArea");
+    const pool = getPool();
+    if (!pool.length) {
+      area.innerHTML = `<p style="color:var(--muted);text-align:center;margin:16px 0;">Нет карточек для повторения.</p>`;
+      return;
+    }
+    if (studyIdx >= pool.length) studyIdx = 0;
+    const c = pool[studyIdx];
+    area.innerHTML = `
+      <div class="f-stage">
+        <div class="f-card" onclick="flipped=!flipped;renderStudy();">
+          <div class="f-lbl">${flipped?'Ответ':'Вопрос'} • ${studyIdx+1} из ${pool.length} (нажми)</div>
+          <div class="f-txt">${esc(flipped ? c.answer : c.question)}</div>
+        </div>
+        <div class="f-ctrl">
+          <button class="btn btn-ghost" onclick="studyIdx=(studyIdx-1+${pool.length})%${pool.length};flipped=false;renderStudy();">← Назад</button>
+          <button class="btn ${c.known?'btn-ghost':'btn-ok'}" onclick="toggleCard('${c.id}')">${c.known?'↺ Повторить':'✓ Знаю'}</button>
+          <button class="btn btn-ghost" onclick="studyIdx=(studyIdx+1)%${pool.length};flipped=false;renderStudy();">Вперёд →</button>
+        </div>
+      </div>`;
+  }
+  async function toggleCard(id) {
+    const c = cards.find(x => x.id === id);
+    if (!c) return;
+    c.known = !c.known;
+    await dbPut("cards", c);
+    flipped = false;
+    await refreshAll();
+  }
+  function renderCardsList() {
+    document.getElementById("cardsCount").textContent = cards.length;
+    document.getElementById("cardsList").innerHTML = cards.length ? cards.map(c => `
+      <div style="border-bottom:1px solid var(--border);padding:10px 0;display:flex;justify-content:space-between;gap:10px;">
+        <div><b>${c.known?'✅ ':''}${esc(c.question)}</b><div style="font-size:13px;color:var(--muted);margin-top:2px;">${esc(c.answer)}</div></div>
+        <button class="btn btn-err" style="padding:6px 10px;font-size:12px;height:fit-content;" onclick="delCard('${c.id}')">✕</button>
+      </div>`).join("") : `<div style="color:var(--muted)">Пока пусто</div>`;
+  }
+  async function addManualCard() {
+    const q = document.getElementById("manQ").value.trim(), a = document.getElementById("manA").value.trim();
+    if (!q || !a) return alert("Заполни и вопрос, и ответ!");
+    await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: null, question: q, answer: a, known: false, created_at: new Date().toISOString() });
+    document.getElementById("manQ").value = ""; document.getElementById("manA").value = "";
+    await refreshAll();
+  }
+  async function delCard(id) { await dbDel("cards", id); await refreshAll(); }
+
+  // --- НАСТРОЙКИ И БЭКАП ---
+  function saveKey() {
+    const val = document.getElementById("apiKeyInput").value.trim();
+    localStorage.setItem("sh_gemini_key", val);
+    document.getElementById("keyStatus").textContent = val ? "✅ Ключ сохранён в браузере" : "Ключ удалён";
+  }
+  async function exportBackup() {
+    const data = { subjects: await dbAll("subjects"), notes: await dbAll("notes"), cards: await dbAll("cards") };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `studyhub_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+  async function importBackup(inp) {
+    const f = inp.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      for (const s of (data.subjects||[])) await dbPut("subjects", s);
+      for (const n of (data.notes||[])) await dbPut("notes", n);
+      for (const c of (data.cards||[])) await dbPut("cards", c);
+      await refreshAll();
+      alert("Копия успешно загружена!");
+    } catch { alert("Неверный файл копии"); }
+  }
+
+  // Старт
+  const savedKey = localStorage.getItem("sh_gemini_key") || "";
+  document.getElementById("apiKeyInput").value = savedKey;
+  document.getElementById("keyStatus").textContent = savedKey ? "✅ Ключ уже сохранён" : "⚠️ Ключ ещё не добавлен";
+  refreshAll();
+</script>
+</body>
+</html>
