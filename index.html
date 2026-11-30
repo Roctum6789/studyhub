@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ru">
 <head>
@@ -34,22 +35,23 @@ nav.tabs button.on{background:var(--pri-soft);color:var(--pri)}
 main{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 80px}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
-h1{font-size:25px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:20px 0 10px}h3{font-size:18px;margin:18px 0 8px;color:var(--pri)}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:20px 0 10px}h3{font-size:18px;margin:18px 0 8px;color:var(--pri)}
 .muted{color:var(--muted)}.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--pri-soft);color:var(--pri)}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600;white-space:nowrap}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.bad{border-color:var(--bad);color:var(--bad)}
 .btn.ok{background:color-mix(in srgb,var(--good) 16%,transparent);border-color:var(--good);color:var(--good)}.btn:disabled{opacity:.5;cursor:not-allowed}
-.qwrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}.qwrap>*{min-width:0}
+.qwrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}.qwrap>*{min-width:0}
 aside{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:12px}
-aside .lec{font-size:12px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:4px 6px 6px;display:flex;justify-content:space-between}
+aside .lec{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;margin:12px 6px 4px}
+aside .lec:first-of-type{margin-top:4px}
 aside .sbox{margin-bottom:8px;padding:6px 9px;font-size:13.5px}
-.qbtn{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:9px;font-size:14.5px;line-height:1.3}
+.qbtn{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:9px;font-size:14px;line-height:1.3}
 .qbtn:hover{background:var(--bg)}.qbtn.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
-.qbtn .n{font-family:var(--mono);flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--bg);border:2px solid var(--none)}
+.qbtn .n{font-family:var(--mono);flex:none;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:var(--bg);border:2px solid var(--none)}
 .dot-bad{border-color:var(--bad)!important}.dot-mid{border-color:var(--mid)!important}.dot-good{border-color:var(--good)!important;background:color-mix(in srgb,var(--good) 18%,transparent)!important}
 .qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;overflow-x:auto;max-width:100%}
-.seg button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px;align-items:center}
 .rate{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -78,17 +80,17 @@ th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-ali
 .f-card{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--pri);border-radius:16px;min-height:190px;padding:24px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;user-select:none;margin:14px 0}
 .f-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin-bottom:10px}
 .f-txt{font-size:18px;font-weight:600;max-width:100%;overflow-x:auto}.f-ctrl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.c-row{border-top:1px dashed var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.c-grp{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--pri);font-weight:700;margin:14px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.c-row{border-bottom:1px dashed var(--line);padding:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .exam{max-width:880px;margin:0 auto}.ticket{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.ticket .card{border-top:5px solid var(--pri);margin-bottom:0}
 .ticket .num{font-size:13px;color:var(--muted);font-weight:700}.ticket .tt{font-size:18px;font-weight:700;line-height:1.3;margin-top:4px}
 .timer{font-family:var(--mono);font-size:52px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}.timer.over{color:var(--bad)}
 .opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
-.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}.opts input{width:auto}
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font-size:14px}.opts input{width:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-bottom:12px;background:var(--bg)}
 .q-list{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;background:var(--bg)}
-.q-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.q-item:last-child{border-bottom:0}.q-item input{width:auto}
+.q-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}.q-item:last-child{border-bottom:0}.q-item input{width:auto}
 .raw{white-space:pre-wrap;font-size:13.5px;background:var(--bg);padding:14px;border-radius:10px;max-height:440px;overflow-y:auto;border:1px solid var(--line)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}.modal.on{display:flex}
 .modal img{max-width:100%;max-height:92vh;border-radius:10px;background:#fff;padding:6px}.hidden{display:none!important}
@@ -181,7 +183,19 @@ async function dbAll(st){ const d=await openDb(); return new Promise((res,rej)=>
 async function dbPut(st,it){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).put(it); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
 async function dbDel(st,id){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
 
-const subNotes = () => allNotes.filter(n => n.subject_id === curSubId);
+const lecOf = n => (n.lecture && n.lecture.trim()) ? n.lecture.trim() : (n.filename ? n.filename.replace(/\.[^.]+$/,"") : "Без лекции");
+const subNotes = () => {
+  const raw = allNotes.filter(n => n.subject_id === curSubId);
+  // Группируем по лекциям в порядке первого появления лекции, внутри — по q_order / created_at
+  const lecOrder = [];
+  raw.forEach(n => { const l = lecOf(n); if (!lecOrder.includes(l)) lecOrder.push(l); });
+  return raw.sort((a,b) => {
+    const la = lecOrder.indexOf(lecOf(a)), lb = lecOrder.indexOf(lecOf(b));
+    if (la !== lb) return la - lb;
+    return (a.q_order ?? 999) - (b.q_order ?? 999) || (a.created_at||"").localeCompare(b.created_at||"");
+  });
+};
+const subLectures = () => [...new Set(subNotes().map(lecOf))];
 const subCards = () => allCards.filter(c => c.subject_id === curSubId);
 const curSub = () => subjects.find(s => s.id === curSubId);
 
@@ -276,25 +290,40 @@ function renderCurrentView(){
   if (curView === "set") renderSettings();
 }
 
-/* ---------- КОНСПЕКТЫ И КАРТОЧКИ ---------- */
+/* ---------- КОНСПЕКТЫ (С ГРУППИРОВКОЙ ПО ЛЕКЦИЯМ И ВОПРОСАМ) ---------- */
+function renderSideButtons(list, fullList){
+  if (!list.length) return `<div class="muted" style="font-size:13px;padding:6px">Ничего не найдено</div>`;
+  let html = "", lastLec = null;
+  for (const it of list) {
+    const l = lecOf(it), num = fullList.indexOf(it) + 1;
+    if (l !== lastLec) { html += `<div class="lec">${esc(l)}</div>`; lastLec = l; }
+    html += `<button class="qbtn ${it.id===curNoteId?"on":""}" onclick="openNote('${it.id}')"><span class="n ${it.rate?'dot-'+it.rate:''}">${num}</span><span class="t">${esc(it.title)}</span></button>`;
+  }
+  return html;
+}
+function renderSideOnly(){
+  const fullList = subNotes(), q = searchQuery.trim().toLowerCase();
+  const list = q ? fullList.filter(n => (lecOf(n) + " " + n.title + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
+  const el = $("#sideBtns"); if (el) el.innerHTML = renderSideButtons(list, fullList);
+}
+
 function renderQs(){
   const fullList = subNotes(), side = $("#side"), qcard = $("#qcard");
   if (!fullList.length) {
     side.innerHTML = `<div class="lec">${esc(curSub()?.name)}</div><div class="muted" style="font-size:13px;padding:6px">Пусто</div>`;
     qcard.innerHTML = `<div style="text-align:center;padding:22px 8px"><span class="pill">${esc(curSub()?.name)}</span>
-      <h2 style="margin-top:10px">В этом предмете пока нет конспектов</h2>
-      <p class="muted">Загрузи PDF, DOC/DOCX, PPT/PPTX, TXT или целый архив (ZIP, RAR, 7Z) — сайт разберёт материалы и создаст карточки.</p>
+      <h2 style="margin-top:10px">В этом предмете пока нет лекций и вопросов</h2>
+      <p class="muted">Загрузи файл лекции или целый архив — сайт автоматически разделит лекцию на отдельные вопросы и сделает карточки к каждому.</p>
       <button class="btn pri" onclick="show('upload')">📤 Загрузить файлы или архив</button></div>`;
     return;
   }
   const q = searchQuery.trim().toLowerCase();
-  const list = q ? fullList.filter(n => (n.title + " " + n.filename + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
+  const list = q ? fullList.filter(n => (lecOf(n) + " " + n.title + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
   if (!curNoteId || !fullList.find(n => n.id === curNoteId)) curNoteId = fullList[0].id;
   store.set("curNoteId", curNoteId);
   const idx = fullList.findIndex(n => n.id === curNoteId), n = fullList[idx];
 
-  side.innerHTML = `<div class="lec"><span>${esc(curSub()?.name)}</span><span>${fullList.length} шт.</span></div>
-    <input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск по темам..." oninput="searchQuery=this.value;renderSideOnly();">
+  side.innerHTML = `<input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск по лекциям и вопросам..." oninput="searchQuery=this.value;renderSideOnly();">
     <div id="sideBtns">${renderSideButtons(list, fullList)}</div>`;
 
   const act = side.querySelector(".qbtn.on");
@@ -309,17 +338,21 @@ function renderQs(){
       bodyHtml += `<h3>Ключевые термины</h3><div class="terms">${n.key_terms.map(t=>`<div class="term"><b>${textWithMath(t.term)}</b><div>${textWithMath(t.definition)}</div></div>`).join("")}</div>`;
     }
     const imgs = n.images || [], used = new Set([...md.matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1])));
-    const unused = imgs.map((im,i)=>({im,i})).filter(x=>!used.has(x.i));
+    const unused = imgs.map((im,i)=>({im,i})).filter(x=>!used.has(x.i) && x.im);
     if (noteMode === "full" && unused.length) {
       bodyHtml += `<h3>Схемы и графики</h3>` + unused.map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><span><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</span><button class="fig-del" onclick="removeFigure('${n.id}',${x.i})">✕ Убрать</button></figcaption></figure>`).join("");
     }
     if (n.legacy_img_warn) bodyHtml += `<div class="tip"><span>Схемы из старого Word</span>Часть схем в .docx была в формате .wmf/.emf. Пересохрани документ в PDF и загрузи — схемы вырежутся автоматически.</div>`;
   } else if (noteMode === "raw") bodyHtml = `<div class="raw">${esc(n.raw_text)}</div>`;
-  else bodyHtml = buildCardsHtml(n);
+  else bodyHtml = buildCardsHtml(n, fullList);
 
   qcard.innerHTML = `
     <div class="qhead">
-      <div><span class="pill">Конспект ${idx+1} из ${fullList.length} · ${esc(n.filename)}</span><h1 style="margin-top:8px">${esc(n.title)}</h1></div>
+      <div>
+        <span class="pill">Вопрос ${idx+1} из ${fullList.length} · ${esc(lecOf(n))}</span>
+        <button class="fig-del" style="margin-left:6px" onclick="renameNotePrompt('${n.id}')" title="Переименовать лекцию или вопрос">✎</button>
+        <h1 style="margin-top:8px">${esc(n.title)}</h1>
+      </div>
       <div class="seg">
         <button class="${noteMode==='full'?'on':''}" onclick="setMode('full')">Полный ответ</button>
         <button class="${noteMode==='short'?'on':''}" onclick="setMode('short')">Для карточки</button>
@@ -340,64 +373,99 @@ function renderQs(){
     <div class="pager">${prev?`<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>`:`<span></span>`}${next?`<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>`:`<span></span>`}</div>`;
 }
 
-function renderSideButtons(list, fullList){
-  return list.map(it => {
-    const num = fullList.indexOf(it) + 1;
-    return `<button class="qbtn ${it.id===curNoteId?"on":""}" onclick="openNote('${it.id}')"><span class="n ${it.rate?'dot-'+it.rate:''}">${num}</span><span class="t">${esc(it.title)}</span></button>`;
-  }).join("") || `<div class="muted" style="font-size:13px;padding:6px">Ничего не найдено</div>`;
-}
-function renderSideOnly(){
-  const fullList = subNotes(), q = searchQuery.trim().toLowerCase();
-  const list = q ? fullList.filter(n => (n.title + " " + n.filename + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
-  const el = $("#sideBtns"); if (el) el.innerHTML = renderSideButtons(list, fullList);
+async function renameNotePrompt(id){
+  const n = allNotes.find(x => x.id === id); if (!n) return;
+  const newLec = prompt("Название лекции:", lecOf(n));
+  if (newLec === null) return;
+  const newTitle = prompt("Название вопроса:", n.title);
+  if (newTitle === null) return;
+  n.lecture = newLec.trim() || lecOf(n);
+  n.title = newTitle.trim() || n.title;
+  await dbPut("notes", n);
+  await loadData();
 }
 
 async function removeFigure(noteId, figIdx){
   const n = allNotes.find(x => x.id === noteId); if (!n || !n.images) return;
-  n.images[figIdx] = null;
-  await dbPut("notes", n);
-  renderQs();
+  n.images[figIdx] = null; await dbPut("notes", n); renderQs();
 }
 
 function downloadNoteMd(noteId){
   const n = allNotes.find(x => x.id === noteId); if (!n) return;
-  const md = `# ${n.title}\n\n${n.full_md || n.summary_md || ""}\n\n## Для карточки\n${n.short_md || ""}`;
+  const md = `# ${lecOf(n)} — ${n.title}\n\n${n.full_md || n.summary_md || ""}\n\n## Для карточки\n${n.short_md || ""}`;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
-  a.download = `${n.title.replace(/[^\wа-яА-ЯёЁ-]+/g, "_")}.md`;
-  a.click();
+  a.download = `${n.title.replace(/[^\wа-яА-ЯёЁ-]+/g, "_")}.md`; a.click();
 }
 
-function buildCardsHtml(note){
-  const base = cardsScope === "all" ? subCards() : allCards.filter(c => c.note_id === note.id);
+/* ---------- КАРТОЧКИ ВНУТРИ КОНСПЕКТОВ (ПО ВОПРОСУ / ПО ЛЕКЦИИ / ПО ПРЕДМЕТУ) ---------- */
+function buildCardsHtml(note, fullList){
+  const curLec = lecOf(note);
+  const lecNoteIds = new Set(fullList.filter(x => lecOf(x) === curLec).map(x => x.id));
+  const base = cardsScope === "note" ? allCards.filter(c => c.note_id === note.id)
+             : cardsScope === "lec"  ? allCards.filter(c => lecNoteIds.has(c.note_id))
+             : subCards();
   const pool = onlyUnknown ? base.filter(c => !c.known) : base;
-  let stage = `<p class="muted" style="text-align:center;margin:16px 0">Нет карточек по фильтру.</p>`;
+
+  const noteMap = Object.fromEntries(fullList.map((n,i) => [n.id, { n, num: i + 1 }]));
+  let stage = `<p class="muted" style="text-align:center;margin:16px 0">Нет карточек по выбранному фильтру.</p>`;
   if (pool.length) {
     if (studyIdx >= pool.length) studyIdx = 0;
-    const c = pool[studyIdx];
-    stage = `<div class="f-stage"><div class="f-card" onclick="flipped=!flipped;renderQs();"><div class="f-lbl">${flipped?'Ответ':'Вопрос'} · ${studyIdx+1} из ${pool.length} (нажми)</div><div class="f-txt">${textWithMath(flipped?c.answer:c.question)}</div></div>
+    const c = pool[studyIdx], info = noteMap[c.note_id];
+    const where = info ? `${lecOf(info.n)} · Вопрос ${info.num}` : curLec;
+    stage = `<div class="f-stage"><div class="f-card" onclick="flipped=!flipped;renderQs();">
+        <div class="f-lbl">${flipped?'Ответ':'Вопрос'} · ${esc(where)} · ${studyIdx+1}/${pool.length}</div>
+        <div class="f-txt">${textWithMath(flipped?c.answer:c.question)}</div>
+      </div>
       <div class="f-ctrl"><button class="btn" onclick="studyIdx=(studyIdx-1+${pool.length})%${pool.length};flipped=false;renderQs();">← Назад</button>
       <button class="btn ${c.known?'':'ok'}" onclick="toggleCardKnown('${c.id}')">${c.known?'↺ Повторить':'✓ Знаю'}</button>
       <button class="btn" onclick="studyIdx=(studyIdx+1)%${pool.length};flipped=false;renderQs();">Вперёд →</button></div></div>`;
   }
+
+  // Группировка списка карточек по Лекциям и Вопросам
+  let groupedHtml = "";
+  if (!base.length) groupedHtml = `<div class="muted">Пока нет карточек</div>`;
+  else if (cardsScope === "note") {
+    groupedHtml = base.map(c => renderCardRow(c)).join("");
+  } else {
+    const orderedNotes = fullList.filter(n => base.some(c => c.note_id === n.id));
+    let lastLec = null;
+    for (const qn of orderedNotes) {
+      const l = lecOf(qn), num = fullList.indexOf(qn) + 1;
+      const qCards = base.filter(c => c.note_id === qn.id);
+      if (cardsScope === "all" && l !== lastLec) {
+        groupedHtml += `<div class="c-grp" style="color:var(--text);font-size:13px">${esc(l)}</div>`;
+        lastLec = l;
+      }
+      groupedHtml += `<div class="c-grp">Вопрос ${num}. ${esc(qn.title)} (${qCards.length})</div>` + qCards.map(renderCardRow).join("");
+    }
+    const orphan = base.filter(c => !noteMap[c.note_id]);
+    if (orphan.length) groupedHtml += `<div class="c-grp">Прочие карточки</div>` + orphan.map(renderCardRow).join("");
+  }
+
   return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
-      <div class="seg"><button class="${cardsScope==='note'?'on':''}" onclick="cardsScope='note';studyIdx=0;flipped=false;renderQs();">Этот конспект</button><button class="${cardsScope==='all'?'on':''}" onclick="cardsScope='all';studyIdx=0;flipped=false;renderQs();">Весь предмет</button></div>
+      <div class="seg">
+        <button class="${cardsScope==='note'?'on':''}" onclick="cardsScope='note';studyIdx=0;flipped=false;renderQs();">Этот вопрос</button>
+        <button class="${cardsScope==='lec'?'on':''}" onclick="cardsScope='lec';studyIdx=0;flipped=false;renderQs();">Вся лекция</button>
+        <button class="${cardsScope==='all'?'on':''}" onclick="cardsScope='all';studyIdx=0;flipped=false;renderQs();">Весь предмет</button>
+      </div>
       <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" style="width:auto" ${onlyUnknown?'checked':''} onchange="onlyUnknown=this.checked;studyIdx=0;renderQs();"> Только невыученные</label>
       <button class="btn pri" id="moreCardsBtn" onclick="moreCards('${note.id}')">+ Ещё 6 (ИИ)</button>
     </div>${stage}
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
-      <div class="grid2"><input id="manQ" placeholder="Свой вопрос ($...$)"><input id="manA" placeholder="Ответ"></div>
+      <div class="grid2"><input id="manQ" placeholder="Свой вопрос к этому вопросу ($...$)"><input id="manA" placeholder="Ответ"></div>
       <button class="btn" onclick="addManualCard('${note.id}')">+ Добавить карточку</button>
     </div>
-    <div style="margin-top:14px"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">Список (${base.length})</div>
-      ${base.map(c=>`<div class="c-row"><div><b>${c.known?'✅ ':''}${textWithMath(c.question)}</b><div class="muted" style="font-size:14px">${textWithMath(c.answer)}</div></div><button class="btn bad" style="padding:4px 9px;font-size:12px" onclick="delCard('${c.id}')">✕</button></div>`).join("") || `<div class="muted">Пусто</div>`}
-    </div>`;
+    <div style="margin-top:14px"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:4px">Карточки (${base.length})</div>${groupedHtml}</div>`;
+}
+function renderCardRow(c){
+  return `<div class="c-row"><div><b>${c.known?'✅ ':''}${textWithMath(c.question)}</b><div class="muted" style="font-size:14px">${textWithMath(c.answer)}</div></div><button class="btn bad" style="padding:4px 9px;font-size:12px" onclick="delCard('${c.id}')">✕</button></div>`;
 }
 
 function openNote(id){ curNoteId=id; quiz=false; studyIdx=0; flipped=false; renderQs(); scrollTo(0,0); }
 function setMode(m){ noteMode=m; store.set("noteMode",m); quiz=false; renderQs(); }
 async function rateNote(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=n.rate===r?"":r; await dbPut("notes",n); renderQs(); } }
-async function deleteNote(id){ if(!confirm("Удалить конспект и его карточки?"))return; await dbDel("notes",id); for(const c of allCards.filter(x=>x.note_id===id)) await dbDel("cards",c.id); curNoteId=null; await loadData(); }
+async function deleteNote(id){ if(!confirm("Удалить вопрос и его карточки?"))return; await dbDel("notes",id); for(const c of allCards.filter(x=>x.note_id===id)) await dbDel("cards",c.id); curNoteId=null; await loadData(); }
 async function toggleCardKnown(id){ const c=allCards.find(x=>x.id===id); if(c){ c.known=!c.known; await dbPut("cards",c); flipped=false; renderQs(); } }
 async function addManualCard(noteId){ const q=$("#manQ").value.trim(),a=$("#manA").value.trim(); if(!q||!a)return alert("Заполни вопрос и ответ!"); await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:q,answer:a,known:false,created_at:new Date().toISOString()}); await loadData(); }
 async function delCard(id){ await dbDel("cards",id); await loadData(); }
@@ -417,6 +485,7 @@ async function delCard(id){ await dbDel("cards",id); await loadData(); }
   },{passive:true});
 })();
 
+/* ---------- ПРОБНАЯ КАРТОЧКА (С ВЫБОРОМ ЛЕКЦИЙ) ---------- */
 function pickWeighted(pool){
   const copy=[...pool], out=[], need=Math.min(2,copy.length);
   while (out.length < need) {
@@ -429,23 +498,30 @@ function pickWeighted(pool){
 }
 function renderExamStart(){
   clearInterval(timerId); examState=null;
-  const list=subNotes();
+  const list=subNotes(), lecs=subLectures();
   if (!list.length) { $("#exam").innerHTML=`<div class="card" style="text-align:center"><h2>Нет конспектов</h2><button class="btn pri" onclick="show('upload')">📤 Загрузить</button></div>`; return; }
   $("#exam").innerHTML=`<div class="card" style="text-align:center"><span class="pill">Как на контрольной · ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Пробная карточка</h1>
-    <p class="muted">Вытяни ${Math.min(2,list.length)} темы и распиши ответы по памяти. Слабые темы выпадают чаще.</p>
+    <p class="muted">Вытяни ${Math.min(2,list.length)} вопроса и распиши ответы по памяти. Слабые вопросы выпадают чаще.</p>
+    <div class="opts" style="margin-top:12px"><span>Лекции:</span>${lecs.map((l,i)=>`<label><input type="checkbox" class="ex-lec" value="${i}" checked> ${esc(l)}</label>`).join("")}</div>
     <div class="opts"><span>Время:</span><label><input type="radio" name="tm" value="20"> 20 мин</label><label><input type="radio" name="tm" value="30" checked> 30 мин</label><label><input type="radio" name="tm" value="40"> 40 мин</label></div>
     <button class="btn pri" style="font-size:17px;padding:10px 22px" onclick="startExam()">Вытянуть карточку</button></div>`;
 }
-function startExam(){ const mins=Number(document.querySelector("input[name=tm]:checked").value||30); examState={picked:pickWeighted(subNotes()),end:Date.now()+mins*60000,shown:false}; renderExam(); }
+function startExam(){
+  const lecs=subLectures(), chosen=new Set(Array.from(document.querySelectorAll(".ex-lec:checked")).map(c=>lecs[Number(c.value)]));
+  const pool=subNotes().filter(n=>chosen.has(lecOf(n)));
+  if(!pool.length) return alert("Отметь хотя бы одну лекцию!");
+  const mins=Number(document.querySelector("input[name=tm]:checked").value||30);
+  examState={picked:pickWeighted(pool),end:Date.now()+mins*60000,shown:false}; renderExam();
+}
 function renderExam(){
   const e=examState, list=subNotes();
   $("#exam").innerHTML=`<div class="card"><div class="timer" id="timer"></div>
-    <div class="ticket">${e.picked.map(n=>`<div class="card"><div class="num">ТЕМА ${list.findIndex(x=>x.id===n.id)+1}</div><div class="tt">${esc(n.title)}</div></div>`).join("")}</div>
+    <div class="ticket">${e.picked.map(n=>`<div class="card"><div class="num">ВОПРОС ${list.findIndex(x=>x.id===n.id)+1} · ${esc(lecOf(n))}</div><div class="tt">${esc(n.title)}</div></div>`).join("")}</div>
     <div class="opts"><button class="btn pri" onclick="examState.shown=true;clearInterval(timerId);renderExam();">${e.shown?'Ответы открыты':'Я написал — показать ответы'}</button><button class="btn" onclick="renderExamStart()">Новая карточка</button></div></div><div id="examAns"></div>`;
   const tEl=$("#timer"), upd=()=>{ const s=Math.round((e.end-Date.now())/1000), a=Math.abs(s); tEl.textContent=(s<0?"−":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0"); tEl.classList.toggle("over",s<0); };
   clearInterval(timerId); upd(); if(!e.shown) timerId=setInterval(upd,1000);
   if (e.shown) {
-    $("#examAns").innerHTML=e.picked.map(n=>`<div class="card"><span class="pill">Для карточки</span><h2 style="margin-top:8px">${esc(n.title)}</h2>
+    $("#examAns").innerHTML=e.picked.map(n=>`<div class="card"><span class="pill">${esc(lecOf(n))}</span><h2 style="margin-top:8px">${esc(n.title)}</h2>
       <div class="rate" style="margin:6px 0 10px"><span class="muted" style="font-size:14px">Как написал?</span>${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateExam('${n.id}','${k}')">${t}</button>`).join("")}</div>
       <div class="body">${mdToHtml(n.short_md||n.tldr||"",n.images)}</div>
       <p style="margin-bottom:0"><button class="btn" onclick="curNoteId='${n.id}';noteMode='full';show('qs');">Открыть полный ответ</button></p></div>`).join("");
@@ -456,15 +532,19 @@ async function rateExam(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rat
 /* ---------- ЗАГРУЗКА И РАСПАКОВКА АРХИВОВ ---------- */
 function renderUpload(){
   $("#v-upload").innerHTML=`<div class="card" style="max-width:740px;margin:0 auto">
-    <span class="pill">Предмет: ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить материалы или архив</h1>
-    <p class="muted">Форматы: <b>PDF</b> (с умной вырезкой схем), <b>DOC / DOCX</b>, <b>PPT / PPTX</b>, <b>ODT / ODP</b>, <b>TXT / MD</b> и архивы <b>ZIP, RAR, 7Z, TAR, GZ</b>.</p>
+    <span class="pill">Предмет: ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить лекции или архив</h1>
+    <p class="muted">Форматы: <b>PDF</b> (с вырезкой схем), <b>DOC / DOCX</b>, <b>PPT / PPTX</b>, <b>ODT / ODP</b>, <b>TXT / MD</b> и архивы <b>ZIP, RAR, 7Z, TAR, GZ</b>.</p>
     <div class="drop"><input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md,.zip,.rar,.7z,.tar,.gz,.tgz,.tbz2,.txz" onchange="onFilesPicked()"></div>
     <div id="queueBox" class="hidden"></div>
+    <div style="margin-bottom:12px"><label class="muted" style="font-size:12px">Название лекции (необязательно — если пусто, ИИ определит сам)</label><input id="customLecInp" placeholder="Например: Лекция 4 · Детектирование сигналов"></div>
     <div class="grid2">
       <div><label class="muted" style="font-size:12px">Подробность</label><select id="detailLevel"><option value="short">Краткая шпаргалка</option><option value="standard" selected>Стандартный конспект</option><option value="detailed">Подробный разбор</option></select></div>
-      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (лучше вырезает схемы)</option></select></div>
+      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (точнее схемы)</option></select></div>
     </div>
-    <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="runUploadQueue()">✨ Обработать и создать конспекты + карточки</button>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px;cursor:pointer">
+      <input type="checkbox" id="splitQuestionsChk" style="width:auto" checked> Разбивать лекцию на отдельные вопросы (если в файле несколько тем/вопросов)
+    </label>
+    <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="runUploadQueue()">✨ Обработать и разложить по вопросам + карточкам</button>
     <div id="upMsg" class="def hidden" style="margin-top:12px"></div>
   </div>`;
 }
@@ -480,8 +560,7 @@ async function unpackArchive(name, buf){
     const zip = await JSZip.loadAsync(buf);
     for (const p of Object.keys(zip.files).sort()) {
       if (zip.files[p].dir || !keepFile(p)) continue;
-      const bytes = await zip.files[p].async("arraybuffer");
-      out.push({ name: p.split("/").pop(), path: p, buf: bytes });
+      out.push({ name: p.split("/").pop(), path: p, buf: await zip.files[p].async("arraybuffer") });
     }
     return out;
   }
@@ -493,8 +572,7 @@ async function unpackArchive(name, buf){
   const reader = new libArchMod.ArchiveReader(libArchMod.mod, new Int8Array(buf));
   try {
     for (const entry of reader.entries()) {
-      const p = entry.getPathname();
-      if (!keepFile(p)) continue;
+      const p = entry.getPathname(); if (!keepFile(p)) continue;
       const bytes = entry.readData();
       if (bytes && bytes.length) out.push({ name: p.split("/").pop(), path: p, buf: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
     }
@@ -503,60 +581,35 @@ async function unpackArchive(name, buf){
 }
 
 async function onFilesPicked(){
-  const files = Array.from($("#fileInput").files || []);
-  const qBox = $("#queueBox"), msg = $("#upMsg");
+  const files = Array.from($("#fileInput").files || []), qBox = $("#queueBox"), msg = $("#upMsg");
   pendingQueue = [];
   if (!files.length) { qBox.classList.add("hidden"); return; }
-
   const hasArchive = files.some(f => ARCHIVE_EXTS.has(f.name.toLowerCase().split(".").pop()));
   if (!hasArchive && files.length === 1) {
     qBox.classList.add("hidden");
-    const f = files[0];
-    pendingQueue.push({ name: f.name, path: f.name, buf: await f.arrayBuffer(), checked: true });
+    pendingQueue.push({ name: files[0].name, path: files[0].name, buf: await files[0].arrayBuffer(), checked: true });
     return;
   }
-
   msg.classList.remove("hidden"); msg.textContent = "⏳ Распаковываю архив...";
   try {
     for (const f of files) {
-      const ext = f.name.toLowerCase().split(".").pop();
-      const buf = await f.arrayBuffer();
-      if (ARCHIVE_EXTS.has(ext)) {
-        const items = await unpackArchive(f.name, buf);
-        for (const it of items) pendingQueue.push({ ...it, checked: true });
-      } else if (STUDY_EXTS.has(ext)) {
-        pendingQueue.push({ name: f.name, path: f.name, buf, checked: true });
-      }
+      const ext = f.name.toLowerCase().split(".").pop(), buf = await f.arrayBuffer();
+      if (ARCHIVE_EXTS.has(ext)) { for (const it of await unpackArchive(f.name, buf)) pendingQueue.push({ ...it, checked: true }); }
+      else if (STUDY_EXTS.has(ext)) pendingQueue.push({ name: f.name, path: f.name, buf, checked: true });
     }
-    if (!pendingQueue.length) {
-      msg.textContent = "⚠️ В архиве не найдено файлов PDF, DOC/DOCX, PPT/PPTX, ODT или TXT.";
-      qBox.classList.add("hidden"); return;
-    }
-    msg.classList.add("hidden");
-    renderQueueBox();
-  } catch (e) {
-    msg.textContent = "❌ Ошибка распаковки (возможно, архив с паролем или повреждён): " + e.message;
-    qBox.classList.add("hidden");
-  }
+    if (!pendingQueue.length) { msg.textContent = "⚠️ Подходящих учебных файлов не найдено."; qBox.classList.add("hidden"); return; }
+    msg.classList.add("hidden"); renderQueueBox();
+  } catch (e) { msg.textContent = "❌ Ошибка распаковки: " + e.message; qBox.classList.add("hidden"); }
 }
 
 function renderQueueBox(){
-  const qBox = $("#queueBox");
-  qBox.classList.remove("hidden");
-  qBox.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px">
-      <b>Найдено файлов: ${pendingQueue.length}</b>
-      <button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="toggleAllQueue()">Выбрать / снять все</button>
-    </div>
+  const qBox = $("#queueBox"); qBox.classList.remove("hidden");
+  qBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px">
+      <b>Найдено файлов: ${pendingQueue.length}</b><button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="toggleAllQueue()">Выбрать / снять</button></div>
     <div class="q-list">${pendingQueue.map((it,i)=>`<label class="q-item"><input type="checkbox" ${it.checked?'checked':''} onchange="pendingQueue[${i}].checked=this.checked"><span>${esc(it.path)} <span class="muted">(${Math.max(1,Math.round(it.buf.byteLength/1024))} КБ)</span></span></label>`).join("")}</div>`;
 }
-function toggleAllQueue(){
-  const allOn = pendingQueue.every(x => x.checked);
-  pendingQueue.forEach(x => x.checked = !allOn);
-  renderQueueBox();
-}
+function toggleAllQueue(){ const allOn=pendingQueue.every(x=>x.checked); pendingQueue.forEach(x=>x.checked=!allOn); renderQueueBox(); }
 
-/* ---------- ПАРСИНГ ФОРМУЛ WORD И PDF ---------- */
 function ommlChild(p,name){ const ch=Array.from(p.children||[]).find(c=>c.localName===name); return ch?ommlToLatex(ch):""; }
 function ommlToLatex(n){
   if(!n)return""; const ln=n.localName;
@@ -676,7 +729,6 @@ function autoTrimCanvas(src, pad = 12){
   ctx.drawImage(src, x1, y1, out.width, out.height, 0, 0, out.width, out.height);
   return out;
 }
-
 function cropBoxFromCanvas(src, box){
   if (!src || !Array.isArray(box) || box.length !== 4) return null;
   const [ymin, xmin, ymax, xmax] = box, W = src.width, H = src.height;
@@ -718,11 +770,11 @@ async function detectPdfFigures(pageCanvases, model, msgEl){
   for (let start = 0; start < pageCanvases.length; start += 4) {
     const batch = pageCanvases.slice(start, start + 4);
     const desc = batch.map((p, i) => `page_index ${i} = Страница ${p.pageNum}`).join(", ");
-    const figPrompt = `Найди на приложенных страницах (${desc}) КАЖДЫЙ отдельный график, схему, осциллограмму или рисунок.
-СТРОГИЕ ПРАВИЛА:
-1. Выделяй КАЖДЫЙ рисунок ОТДЕЛЬНЫМ объектом в figures (например Рис. 1 — отдельно, Рис. 2 — отдельно). НИКОГДА не объединяй два разных рисунка в одну рамку!
-2. box_2d = [ymin, xmin, ymax, xmax] (0..1000) должен охватывать ТОЛЬКО сам рисунок (все оси, буквы, стрелки) и его подпись «Рис. N...» под ним. НЕ включай абзацы обычного текста и формулы лекции над или под рисунком!
-3. Если на странице только текст и формулы без схем/графиков — ничего не добавляй для неё.`;
+    const figPrompt = `Найди на страницах (${desc}) КАЖДЫЙ отдельный график, схему, осциллограмму или рисунок.
+ПРАВИЛА:
+1. КАЖДЫЙ рисунок выделяй ОТДЕЛЬНЫМ объектом (Рис. 1 отдельно, Рис. 2 отдельно). НИКОГДА не объединяй два разных рисунка в одну рамку!
+2. box_2d = [ymin, xmin, ymax, xmax] (0..1000) должен охватывать ТОЛЬКО сам рисунок (все оси, стрелки, подпись «Рис. N...»), БЕЗ абзацев текста и формул вокруг.
+3. Если на странице только текст и формулы — ничего не добавляй для неё.`;
     const parts = batch.map(p => ({ inlineData: { mimeType: p.mimeType, data: p.base64 } }));
     parts.push({ text: figPrompt });
     const res = await callGemini(model, parts, figSchema, msgEl);
@@ -735,45 +787,63 @@ async function detectPdfFigures(pageCanvases, model, msgEl){
   return out;
 }
 
-async function processSingleItem(item, detail, model, msgEl){
+async function processSingleItem(item, detail, model, customLec, splitMode, msgEl){
   const ext = item.name.toLowerCase().split(".").pop();
   const { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf } = await extractBufferContent(item.name, item.buf);
 
   let finalImages = images.map(im => ({ ...im }));
   if (!finalImages.length && pageCanvases.length) {
-    msgEl.textContent = `✂️ ${item.name}: вырезаю схемы и графики со страниц PDF...`;
+    msgEl.textContent = `✂️ ${item.name}: вырезаю схемы со страниц PDF...`;
     finalImages = await detectPdfFigures(pageCanvases, model, msgEl);
   }
 
-  msgEl.textContent = `✨ ${item.name}: составляю конспект и карточки...`;
+  msgEl.textContent = `✨ ${item.name}: делю на вопросы, составляю конспекты и карточки...`;
   const styles = {
-    short:"Сделай сжатый конспект: ключевые определения, формулы и выводы.",
-    standard:"Сделай чёткий учебный конспект с разделами ###, списками, формулами и таблицами.",
-    detailed:"Сделай подробный учебный разбор с выводами формул, таблицами и примерами."
+    short:"сжатый конспект (определения, ключевые формулы, вывод).",
+    standard:"чёткий учебный конспект с разделами ###, списками, формулами и таблицами.",
+    detailed:"подробный учебный разбор с выводами формул, таблицами и примерами."
   };
   const figHint = finalImages.length
-    ? `К материалу приложены схемы: ${finalImages.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")}. Вставляй маркер [[FIG_номер]] в нужное место full_markdown и поясняй, что на схеме.`
+    ? `Схемы: ${finalImages.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")}. Вставляй [[FIG_номер]] в full_markdown именно того вопроса, к которому схема относится, и перечисли индексы его схем в figure_indices.`
     : "";
+  const splitHint = splitMode
+    ? `Если в лекции есть отдельные вопросы/разделы (например «Вопрос 1...», «Вопрос 2...» или 2–6 крупных самостоятельных тем) — РАЗБЕЙ их в массив questions как отдельные вопросы (не мельчи, обычно 2–6 вопросов на лекцию). Если тема одна — верни 1 элемент в questions.`
+    : `Верни ровно 1 обобщённый вопрос в массиве questions.`;
 
-  const prompt = `Ты — опытный преподаватель. Составь структурированный конспект по файлу "${item.name}" на русском языке.
-1. title: короткое понятное название темы.
-2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк внутри ячеек!) и теги:
+  const prompt = `Ты — опытный преподаватель. Проанализируй учебный файл "${item.name}" и составь структурированный материал на русском языке.
+- lecture_title: название лекции целиком (например "Лекция 4 · Детектирование сигналов").
+- questions: ${splitHint}
+Для КАЖДОГО вопроса в questions укажи:
+1. title: чёткое название этого вопроса.
+2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк в ячейках!) и теги:
    - [def]**Термин** — определение.[/def]
    - [tip]Частая ошибка / что не путать.[/tip]
-   - [key]Главный вывод по теме.[/key]
-   Все формулы пиши строго в LaTeX с парными знаками ($...$ для строчных и $$...$$ для блочных, не смешивай $$ и $!), русские индексы бери в \\text{...} (например Z_{\\text{н}}). ${figHint}
-3. short_markdown: выжимка «Для карточки» (определения, цепочка формул и вывод в LaTeX).
-4. key_terms: 5–10 терминов с определениями.
-5. flashcards: 8–12 блиц-карточек (вопрос и ответ, формулы в LaTeX).`;
+   - [key]Главный вывод по этому вопросу.[/key]
+   Все формулы пиши строго в LaTeX с парными знаками ($...$ и $$...$$), русские индексы бери в \\text{...}. ${figHint}
+3. short_markdown: выжимка «Для карточки» по этому вопросу (определения, цепочка формул, вывод в LaTeX).
+4. key_terms: 3–8 главных терминов именно этого вопроса.
+5. flashcards: 4–8 блиц-карточек (вопрос и ответ в LaTeX) строго по этому вопросу.
+6. figure_indices: массив номеров схем (целые числа), относящихся к этому вопросу.`;
 
   const schema = {
     type:"OBJECT",
     properties:{
-      title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
-      key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
-      flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}}
+      lecture_title:{type:"STRING"},
+      questions:{
+        type:"ARRAY",
+        items:{
+          type:"OBJECT",
+          properties:{
+            title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
+            key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
+            flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}},
+            figure_indices:{type:"ARRAY",items:{type:"INTEGER"}}
+          },
+          required:["title","full_markdown","short_markdown","key_terms","flashcards"]
+        }
+      }
     },
-    required:["title","full_markdown","short_markdown","key_terms","flashcards"]
+    required:["lecture_title","questions"]
   };
 
   let parts = [];
@@ -789,19 +859,43 @@ async function processSingleItem(item, detail, model, msgEl){
   }
 
   const ai = await callGemini(model, parts, schema, msgEl);
-  const noteId = genId();
+  const lecName = customLec || ai.lecture_title || item.name.replace(/\.[^.]+$/,"");
   const rawNote = directMime ? `[Файл .${ext} прочитан напрямую через Gemini]` : (text.trim() ? text : "[Скан PDF: распознан через Gemini]");
-  await dbPut("notes", {
-    id:noteId, subject_id:curSubId, title:ai.title, filename:item.name, raw_text:rawNote,
-    full_md:ai.full_markdown, short_md:ai.short_markdown, tldr:ai.short_markdown,
-    key_terms:ai.key_terms||[], rate:"",
-    images:finalImages.map(im=>({ name:im.name, dataUrl:im.dataUrl })),
-    legacy_img_warn:legacyWarn, created_at:new Date().toISOString()
-  });
-  for (const c of (ai.flashcards||[])) {
-    await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
+  const qs = (ai.questions && ai.questions.length) ? ai.questions : [];
+  let firstId = null;
+
+  for (let qi = 0; qi < qs.length; qi++) {
+    const q = qs[qi];
+    const usedSet = new Set([
+      ...((q.figure_indices || []).map(Number)),
+      ...[...((q.full_markdown||"") + " " + (q.short_markdown||"")).matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1]))
+    ]);
+    const qImages = [], idxMap = {};
+    for (const origIdx of [...usedSet].sort((a,b) => a - b)) {
+      if (finalImages[origIdx]) {
+        idxMap[origIdx] = qImages.length;
+        qImages.push({ name: finalImages[origIdx].name, dataUrl: finalImages[origIdx].dataUrl });
+      }
+    }
+    if (qi === 0 && finalImages.length && qs.every(x => !(x.figure_indices||[]).length && !/\[\[FIG_/.test(x.full_markdown||""))) {
+      finalImages.forEach(im => qImages.push({ name: im.name, dataUrl: im.dataUrl }));
+    }
+    const remap = s => String(s||"").replace(/\[\[FIG_(\d+)\]\]/g, (_, k) => idxMap[Number(k)] !== undefined ? `[[FIG_${idxMap[Number(k)]}]]` : "");
+
+    const noteId = genId();
+    if (!firstId) firstId = noteId;
+    await dbPut("notes", {
+      id: noteId, subject_id: curSubId, lecture: lecName, q_order: qi + 1,
+      title: q.title, filename: item.name, raw_text: rawNote,
+      full_md: remap(q.full_markdown), short_md: remap(q.short_markdown), tldr: remap(q.short_markdown),
+      key_terms: q.key_terms || [], rate: "", images: qImages, legacy_img_warn: legacyWarn,
+      created_at: new Date().toISOString()
+    });
+    for (const c of (q.flashcards || [])) {
+      await dbPut("cards", { id:genId(), subject_id:curSubId, note_id:noteId, question:c.question, answer:c.answer, known:false, created_at:new Date().toISOString() });
+    }
   }
-  return noteId;
+  return firstId;
 }
 
 async function runUploadQueue(){
@@ -815,21 +909,23 @@ async function runUploadQueue(){
 
   const btn=$("#upBtn"), msg=$("#upMsg"); btn.disabled=true; msg.classList.remove("hidden");
   const detail=$("#detailLevel").value, model=$("#modelChoice").value;
-  let lastId = null, errs = [];
+  const customLec=$("#customLecInp").value.trim(), splitMode=$("#splitQuestionsChk").checked;
+  let firstCreatedId = null, errs = [];
 
   for (let i = 0; i < todo.length; i++) {
     msg.textContent = `⏳ [${i+1} из ${todo.length}] Обрабатываю ${todo[i].name}...`;
     try {
-      lastId = await processSingleItem(todo[i], detail, model, msg);
+      const id = await processSingleItem(todo[i], detail, model, todo.length === 1 ? customLec : "", splitMode, msg);
+      if (!firstCreatedId) firstCreatedId = id;
       if (i < todo.length - 1) await new Promise(r => setTimeout(r, 1500));
     } catch (e) {
       errs.push(`${todo[i].name}: ${e.message}`);
     }
   }
   btn.disabled = false;
-  if (lastId) { curNoteId = lastId; noteMode = "full"; await loadData(); }
+  if (firstCreatedId) { curNoteId = firstCreatedId; noteMode = "full"; await loadData(); }
   if (errs.length) {
-    msg.textContent = `⚠️ Готово с ошибками (${todo.length - errs.length}/${todo.length}): ` + errs.join("; ");
+    msg.textContent = `⚠️ Завершено с ошибками (${todo.length - errs.length}/${todo.length}): ` + errs.join("; ");
   } else {
     pendingQueue = [];
     show("qs");
@@ -841,9 +937,9 @@ async function moreCards(noteId){
   const btn=$("#moreCardsBtn"); btn.disabled=true; btn.textContent="⏳...";
   try {
     const exist=allCards.filter(c=>c.note_id===noteId).map(c=>c.question).join("\n- ");
-    const src=(n.raw_text||"").length>200?n.raw_text:(n.full_md||n.summary_md||"");
+    const src=n.full_md || n.summary_md || n.raw_text || "";
     const schema={type:"OBJECT",properties:{flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}}},required:["flashcards"]};
-    const ai=await callGemini("gemini-3.5-flash-lite",[{text:`Создай 6 НОВЫХ карточек вопрос-ответ (формулы в LaTeX с парными $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,100000)}`}],schema);
+    const ai=await callGemini("gemini-3.5-flash-lite",[{text:`Создай 6 НОВЫХ карточек вопрос-ответ по вопросу "${n.title}" (формулы в LaTeX с парными $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,60000)}`}],schema);
     for(const c of (ai.flashcards||[])) await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
     await loadData();
   } catch(e){ alert(e.message); } finally{ btn.disabled=false; btn.textContent="+ Ещё 6 (ИИ)"; }
