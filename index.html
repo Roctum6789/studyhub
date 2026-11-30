@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
@@ -24,8 +25,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{max-width:1180px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}.logo span{color:var(--pri)}
+.sync-tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
+.sync-tag.cloud{background:rgba(34,197,94,.18);color:var(--good)}
+.sync-tag.local{background:var(--card);color:var(--muted);border:1px solid var(--line)}
 .sub-pick{display:flex;align-items:center;gap:6px}
-.sub-pick select{width:auto;max-width:175px;padding:5px 10px;font-size:14px;font-weight:600;border-radius:99px;background:var(--card)}
+.sub-pick select{width:auto;max-width:170px;padding:5px 10px;font-size:14px;font-weight:600;border-radius:99px;background:var(--card)}
 .sub-pick .mini-btn{border:1px solid var(--line);background:var(--card);border-radius:99px;width:30px;height:30px;display:grid;place-items:center;font-weight:700}
 nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 nav.tabs button{border:0;background:transparent;padding:7px 11px;border-radius:10px;font-weight:600;color:var(--muted)}
@@ -116,6 +120,7 @@ nav.tabs .sm{display:none}
 <header>
   <div class="bar">
     <div class="logo">Study<span>Hub</span></div>
+    <span class="sync-tag local" id="syncStatusTag">💾 Локально</span>
     <div class="sub-pick">
       <select id="subSelect" title="Предмет"></select>
       <button class="mini-btn" onclick="quickAddSubject()" title="Новый предмет">+</button>
@@ -140,6 +145,7 @@ nav.tabs .sm{display:none}
 <script>
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const DB_NAME = "studyhub_db_v1";
+const DEFAULT_SB_URL = "https://mxtszezuknsxixnewjcw.supabase.co";
 const RATE = { bad: "Не помню", mid: "Плаваю", good: "Знаю" };
 const WEIGHT = { bad: 4, mid: 2.5, good: 1 };
 const STUDY_EXTS = new Set(["pdf","doc","docx","ppt","pptx","odt","odp","txt","md"]);
@@ -157,6 +163,33 @@ let noteMode=store.get("noteMode","full"), curView=store.get("view","qs"), quiz=
 let searchQuery="", pendingQueue=[], examState=null, timerId=null, libArchMod=null;
 if (!["qs","exam","upload","set"].includes(curView)) curView = "qs";
 
+/* ---------- SUPABASE КЛИЕНТ И АВТОРИЗАЦИЯ ---------- */
+let sbClient = null, sbUser = null;
+function initSupabase(){
+  const url = localStorage.getItem("sh_sb_url") || DEFAULT_SB_URL;
+  const key = localStorage.getItem("sh_sb_key") || "";
+  if (url && key && window.supabase) {
+    try {
+      sbClient = window.supabase.createClient(url, key);
+    } catch { sbClient = null; }
+  } else { sbClient = null; }
+}
+const isCloudActive = () => Boolean(sbClient && sbUser);
+
+function updateSyncStatusUi(){
+  const tag = $("#syncStatusTag");
+  if (!tag) return;
+  if (isCloudActive()) {
+    tag.className = "sync-tag cloud";
+    tag.textContent = "☁️ Облако";
+    tag.title = `Синхронизация активна: ${sbUser.email}`;
+  } else {
+    tag.className = "sync-tag local";
+    tag.textContent = "💾 Локально";
+    tag.title = "Данные хранятся в памяти этого браузера. Войди в аккаунт в Настройках для облака.";
+  }
+}
+
 const savedTheme = store.get("theme", null);
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 $("#themeBtn").onclick = () => {
@@ -166,6 +199,7 @@ $("#themeBtn").onclick = () => {
   document.documentElement.dataset.theme = nxt; store.set("theme", nxt);
 };
 
+/* ---------- ЛОКАЛЬНАЯ БАЗА (INDEXED DB) ---------- */
 function openDb(){
   return new Promise((res,rej)=>{
     const r = indexedDB.open(DB_NAME,1);
@@ -178,9 +212,35 @@ function openDb(){
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-async function dbAll(st){ const d=await openDb(); return new Promise((res,rej)=>{ const q=d.transaction(st,"readonly").objectStore(st).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
-async function dbPut(st,it){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).put(it); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
-async function dbDel(st,id){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function idbAll(st){ const d=await openDb(); return new Promise((res,rej)=>{ const q=d.transaction(st,"readonly").objectStore(st).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
+async function idbPut(st,it){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).put(it); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function idbDel(st,id){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+
+/* ---------- ЕДИНЫЙ АДАПТЕР (ОБЛАКО ИЛИ ЛОКАЛЬНО) ---------- */
+async function dbAll(st){
+  if (isCloudActive()) {
+    const { data, error } = await sbClient.from(st).select("*");
+    if (error) throw error;
+    return data || [];
+  }
+  return idbAll(st);
+}
+async function dbPut(st, item){
+  if (isCloudActive()) {
+    const { error } = await sbClient.from(st).upsert({ ...item, user_id: sbUser.id });
+    if (error) throw error;
+    return;
+  }
+  return idbPut(st, item);
+}
+async function dbDel(st, id){
+  if (isCloudActive()) {
+    const { error } = await sbClient.from(st).delete().eq("id", id);
+    if (error) throw error;
+    return;
+  }
+  return idbDel(st, id);
+}
 
 const lecOf = n => (n.lecture && n.lecture.trim()) ? n.lecture.trim() : (n.filename ? n.filename.replace(/\.[^.]+$/,"") : "Без лекции");
 const subNotes = () => {
@@ -196,7 +256,12 @@ const subCards = () => allCards.filter(c => c.subject_id === curSubId);
 const curSub = () => subjects.find(s => s.id === curSubId);
 
 async function loadData(){
-  subjects = await dbAll("subjects");
+  try {
+    subjects = await dbAll("subjects");
+  } catch (e) {
+    console.warn("Ошибка загрузки subjects, fallback to local:", e);
+    subjects = await idbAll("subjects");
+  }
   if (!subjects.length) {
     const def = { id: genId(), name: "Общие материалы", color: "#2563eb", created_at: new Date().toISOString() };
     await dbPut("subjects", def); subjects = [def];
@@ -204,11 +269,20 @@ async function loadData(){
   subjects.sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
   if (!curSubId || !subjects.find(s => s.id === curSubId)) curSubId = subjects[0].id;
   store.set("curSubId", curSubId);
-  allNotes = (await dbAll("notes")).sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
-  allCards = (await dbAll("cards")).sort((a,b) => (b.created_at||"").localeCompare(a.created_at||""));
+
+  try {
+    allNotes = (await dbAll("notes")).sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
+    allCards = (await dbAll("cards")).sort((a,b) => (b.created_at||"").localeCompare(a.created_at||""));
+  } catch (e) {
+    console.warn("Ошибка загрузки notes/cards:", e);
+    allNotes = await idbAll("notes");
+    allCards = await idbAll("cards");
+  }
+
   const sel = $("#subSelect");
   sel.innerHTML = subjects.map(s => `<option value="${s.id}" ${s.id===curSubId?"selected":""}>${esc(s.name)}</option>`).join("");
   sel.onchange = () => { curSubId = sel.value; store.set("curSubId", curSubId); curNoteId = null; quiz = false; examState = null; renderCurrentView(); };
+  updateSyncStatusUi();
   renderCurrentView();
 }
 
@@ -358,7 +432,7 @@ function renderQs(){
     </div>
     <div class="tools">
       ${(noteMode==="full"||noteMode==="short")?`<button class="btn ${quiz?'pri':''}" onclick="quiz=!quiz;renderQs();">${quiz?'Показать ответ':'✍ Проверь себя'}</button>`:""}
-      ${noteMode==="short"?`<button class="btn" id="rebuildShortBtn" onclick="rebuildShort('${n.id}')" title="Пересобрать шпаргалку с формулами и схемами">↻ Сделать подробнее (ИИ)</button>`:""}
+      ${noteMode==="short"?`<button class="btn pri" id="rebuildShortBtn" onclick="rebuildShort('${n.id}')">↻ Сделать подробнее (ИИ)</button>`:""}
       <div class="rate">${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateNote('${n.id}','${k}')">${t}</button>`).join("")}</div>
       <button class="btn" style="margin-left:auto" onclick="downloadNoteMd('${n.id}')">⬇ .md</button>
       <button class="btn bad" onclick="deleteNote('${n.id}')">Удалить</button>
@@ -370,25 +444,31 @@ function renderQs(){
     <div class="pager">${prev?`<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>`:`<span></span>`}${next?`<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>`:`<span></span>`}</div>`;
 }
 
+async function generateRichShort(title, fullText, images, model){
+  const imgs = (images || []).filter(Boolean);
+  const figNote = imgs.length ? `Используй схемы ${imgs.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")} прямо в тексте.` : "";
+  const schema = { type:"OBJECT", properties:{ short_markdown:{ type:"STRING", description:"Развёрнутая шпаргалка для экзаменационного билета (200-450 слов) с формулами в LaTeX, определениями и списками." } }, required:["short_markdown"] };
+  const ai = await callGemini(model || "gemini-3.5-flash-lite", [{ text: `Составь РАЗВЁРНУТУЮ шпаргалку «Для карточки» по вопросу "${title}" (объём 200–450 слов — всё, что нужно успеть написать на зачёте на листке).
+ОБЯЗАТЕЛЬНАЯ СТРУКТУРА:
+1. [def]**Главное определение** — ...[/def]
+2. ${figNote || "Ключевая суть / условие работы"}
+3. **Основные формулы и расчёты** (выпиши ВСЕ ключевые формулы вопроса в LaTeX $...$ и $$...$$ с расшифровкой величин).
+4. **Принцип работы / этапы / свойства** (нумерованным или маркированным списком, плюсы и минусы).
+5. [key]Короткий итог.[/key]
+СТРОГО ЗАПРЕЩЕНО писать короткую отписку в 2–4 предложения!
+
+Исходный материал:
+${String(fullText || "").slice(0, 60000)}` }], schema);
+  return ai.short_markdown;
+}
+
 async function rebuildShort(noteId){
   const n = allNotes.find(x => x.id === noteId); if (!n) return;
   const btn = $("#rebuildShortBtn"); btn.disabled = true; btn.textContent = "⏳ Обновляю...";
   try {
-    const imgs = (n.images || []).filter(Boolean);
-    const figNote = imgs.length ? `Используй схемы ${imgs.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")} прямо в тексте.` : "";
     const src = n.full_md || n.summary_md || n.raw_text || "";
-    const schema = { type:"OBJECT", properties:{ short_markdown:{type:"STRING"} }, required:["short_markdown"] };
-    const ai = await callGemini("gemini-3.5-flash-lite", [{ text: `Сделай плотную шпаргалку «Для карточки» по вопросу "${n.title}" (объём ~40-50% от полного ответа — чтобы успеть написать на листе контрольной).
-ОБЯЗАТЕЛЬНО включи:
-1. Точные определения в тегах [def]...[/def].
-2. ВСЕ ключевые формулы и расчётные соотношения строго в LaTeX ($...$ и $$...$$).
-3. Краткий пошаговый принцип работы/доказательство списком и ключевой вывод.
-4. ${figNote}
-НЕ пиши общую отписку в 2 предложения!
-
-Полный материал:
-${src.slice(0, 60000)}` }], schema);
-    n.short_md = ai.short_markdown; n.tldr = ai.short_markdown;
+    n.short_md = await generateRichShort(n.title, src, n.images, "gemini-3.5-flash-lite");
+    n.tldr = n.short_md;
     await dbPut("notes", n);
     renderQs();
   } catch (e) { alert(e.message); }
@@ -831,15 +911,11 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
 - questions: ${splitHint}
 Для КАЖДОГО вопроса в questions укажи:
 1. title: чёткое название этого вопроса.
-2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк в ячейках!) и теги:
-   - [def]**Термин** — определение.[/def]
-   - [tip]Частая ошибка / что не путать.[/tip]
-   - [key]Главный вывод по этому вопросу.[/key]
-   Все формулы пиши строго в LaTeX с парными знаками ($...$ и $$...$$), русские индексы бери в \\text{...}. ${figHint}
-3. short_markdown: плотная шпаргалка «Для карточки» (~40-50% от полного ответа, чтобы расписать вопрос на зачёте): ОБЯЗАТЕЛЬНО включи определения в [def]...[/def], главную схему [[FIG_номер]], ВСЕ ключевые формулы этого вопроса в LaTeX ($...$, $$...$$) и короткий список принципа работы/вывода. Не ограничивайся 2 фразами без формул!
-4. key_terms: 3–8 главных терминов именно этого вопроса.
-5. flashcards: 5–8 блиц-карточек (вопрос и ответ в LaTeX) строго по этому вопросу; часть карточек должна проверять точные формулы.
-6. figure_indices: массив номеров схем (целые числа), относящихся к этому вопросу.`;
+2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк в ячейках!) и теги [def]...[/def], [tip]...[/tip], [key]...[/key]. Все формулы в LaTeX ($...$ и $$...$$), русские индексы в \\text{...}. ${figHint}
+3. short_markdown: РАЗВЁРНУТАЯ шпаргалка «Для карточки» (НЕ краткий пересказ на 2 строчки, а 200–450 слов с сутью для ответа на билете!): [def]определение[/def], схема [[FIG_номер]] (если есть), ВСЕ ключевые формулы в LaTeX с расшифровкой, список принципов работы/шагов, плюсы/минусы и [key]вывод[/key].
+4. key_terms: 3–8 терминов вопроса.
+5. flashcards: 5–8 блиц-карточек (часть обязательно на точные формулы в LaTeX).
+6. figure_indices: номера схем вопроса.`;
 
   const schema = {
     type:"OBJECT",
@@ -850,7 +926,9 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
         items:{
           type:"OBJECT",
           properties:{
-            title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
+            title:{type:"STRING"},
+            full_markdown:{type:"STRING", description:"Подробный учебный конспект вопроса с разделами ###, формулами LaTeX, таблицами и тегами [def], [tip], [key]."},
+            short_markdown:{type:"STRING", description:"Развёрнутая шпаргалка для контрольной (200-450 слов): обязательно [def]определение[/def], все ключевые формулы в LaTeX с расшифровкой, шаги/свойства списком и схема [[FIG_...]]. НЕ писать 2-3 общих предложения."},
             key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
             flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}},
             figure_indices:{type:"ARRAY",items:{type:"INTEGER"}}
@@ -898,12 +976,21 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
     }
     const remap = s => String(s||"").replace(/\[\[FIG_(\d+)\]\]/g, (_, k) => idxMap[Number(k)] !== undefined ? `[[FIG_${idxMap[Number(k)]}]]` : "");
 
+    let shortMd = remap(q.short_markdown);
+    const fullMd = remap(q.full_markdown);
+    if (shortMd.length < 360 && fullMd.length > 550) {
+      try {
+        msgEl.textContent = `📝 ${item.name}: разворачиваю карточку для вопроса ${qi+1}...`;
+        shortMd = await generateRichShort(q.title, fullMd, qImages, model);
+      } catch {}
+    }
+
     const noteId = genId();
     if (!firstId) firstId = noteId;
     await dbPut("notes", {
       id: noteId, subject_id: curSubId, lecture: lecName, q_order: qi + 1,
       title: q.title, filename: item.name, raw_text: rawNote,
-      full_md: remap(q.full_markdown), short_md: remap(q.short_markdown), tldr: remap(q.short_markdown),
+      full_md: fullMd, short_md: shortMd, tldr: shortMd,
       key_terms: q.key_terms || [], rate: "", images: qImages, legacy_img_warn: legacyWarn,
       created_at: new Date().toISOString()
     });
@@ -961,26 +1048,156 @@ async function moreCards(noteId){
   } catch(e){ alert(e.message); } finally{ btn.disabled=false; btn.textContent="+ Ещё 6 (ИИ)"; }
 }
 
+/* ---------- НАСТРОЙКИ, ОБЛАЧНЫЙ ВХОД И МИГРАЦИЯ ---------- */
 function renderSettings(){
-  const savedKey=localStorage.getItem("sh_gemini_key")||"";
-  $("#v-set").innerHTML=`<div class="card" style="max-width:720px;margin:0 auto">
-    <h2 style="margin-top:0">1. Ключ Gemini API</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px"><button class="btn pri" onclick="saveKey()">Сохранить</button></div>
-    <div id="keyMsg" class="muted" style="font-size:13px;margin-top:6px">${savedKey?"✅ Ключ сохранён":"⚠️ Ключ не добавлен"}</div>
-    <h2>2. Предмет</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>Текущий: <b>${esc(curSub()?.name)}</b></span>
-      ${subjects.length>1?`<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>`:""}</div>
-    <h2>3. Резервная копия / перенос на телефон</h2>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportBackup()">⬇ Скачать копию (.json)</button>
-      <label class="btn" style="cursor:pointer">⬆ Загрузить копию<input type="file" accept=".json" style="display:none" onchange="importBackup(this)"></label></div>
-  </div>`;
+  const savedKey = localStorage.getItem("sh_gemini_key") || "";
+  const sbUrl = localStorage.getItem("sh_sb_url") || DEFAULT_SB_URL;
+  const sbKey = localStorage.getItem("sh_sb_key") || "";
+
+  let cloudAuthBlock = "";
+  if (isCloudActive()) {
+    cloudAuthBlock = `
+      <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>☁️ <b>Облако активно:</b> ${esc(sbUser.email)}</div>
+          <button class="btn bad" style="padding:5px 12px;font-size:13px" onclick="sbLogout()">Выйти из облака</button>
+        </div>
+        <p class="muted" style="font-size:13px;margin:8px 0 10px">Все новые конспекты, схемы и карточки сохраняются в твоё облако Supabase и сразу видны на телефоне и ноуте.</p>
+        <button class="btn pri" id="migBtn" onclick="migrateLocalToCloud()">⬆ Перенести локальные конспекты в облако</button>
+      </div>`;
+  } else {
+    cloudAuthBlock = `
+      <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
+        <div class="muted" style="font-size:13px;margin-bottom:8px">Введи email и пароль, которые ты создал в Supabase (Шаг 3):</div>
+        <div class="grid2">
+          <input type="email" id="sbEmailInp" placeholder="Твой email">
+          <input type="password" id="sbPassInp" placeholder="Твой пароль">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn pri" id="sbLoginBtn" onclick="sbLogin()">Войти в облако</button>
+        </div>
+        <div id="sbAuthMsg" class="muted" style="font-size:13px;margin-top:6px"></div>
+      </div>`;
+  }
+
+  $("#v-set").innerHTML = `
+    <div class="card" style="max-width:740px;margin:0 auto">
+      <h2 style="margin-top:0">1. Ключ Gemini API</h2>
+      <p class="muted" style="font-size:14px">Бесплатный ключ из Google AI Studio хранится локально в твоём браузере.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px">
+        <button class="btn pri" onclick="saveKey()">Сохранить</button>
+      </div>
+      <div id="keyMsg" class="muted" style="font-size:13px;margin-top:6px">${savedKey ? "✅ Ключ сохранён" : "⚠️ Ключ не добавлен"}</div>
+
+      <h2>2. Облачная синхронизация (Supabase)</h2>
+      <p class="muted" style="font-size:14px">Связывает телефон и ноутбук через базу данных. Новые файлы сразу доступны на обоих устройствах.</p>
+      <div class="grid2">
+        <div><label class="muted" style="font-size:12px">Project URL</label><input id="sbUrlInp" value="${esc(sbUrl)}"></div>
+        <div><label class="muted" style="font-size:12px">Publishable Key</label><input type="password" id="sbKeyInp" value="${esc(sbKey)}" placeholder="sb_publishable_..."></div>
+      </div>
+      <button class="btn" onclick="saveSbKeys()">Сохранить параметры базы</button>
+      ${cloudAuthBlock}
+
+      <h2>3. Управление предметами</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span>Текущий: <b>${esc(curSub()?.name)}</b></span>
+        ${subjects.length > 1 ? `<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>` : `<span class="muted" style="font-size:13px">(нельзя удалить единственный предмет)</span>`}
+      </div>
+
+      <h2>4. Резервная копия (Экспорт / Импорт)</h2>
+      <p class="muted" style="font-size:14px">Позволяет скачать файл со всеми предметами, лекциями и карточками на диск.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="exportBackup()">⬇ Скачать копию (.json)</button>
+        <label class="btn" style="cursor:pointer">⬆ Загрузить копию
+          <input type="file" accept=".json" style="display:none" onchange="importBackup(this)">
+        </label>
+      </div>
+    </div>`;
 }
+
 function saveKey(){ const v=$("#apiKeyInp").value.trim(); localStorage.setItem("sh_gemini_key",v); $("#keyMsg").textContent=v?"✅ Ключ сохранён":"Ключ удалён"; }
+
+function saveSbKeys(){
+  const url = $("#sbUrlInp").value.trim() || DEFAULT_SB_URL;
+  const key = $("#sbKeyInp").value.trim();
+  localStorage.setItem("sh_sb_url", url);
+  localStorage.setItem("sh_sb_key", key);
+  initSupabase();
+  alert("Параметры базы сохранены!");
+  renderSettings();
+}
+
+async function sbLogin(){
+  const email = $("#sbEmailInp").value.trim(), pass = $("#sbPassInp").value.trim();
+  const msg = $("#sbAuthMsg");
+  if (!email || !pass) return alert("Введи email и пароль!");
+  if (!sbClient) { initSupabase(); }
+  if (!sbClient) return alert("Сначала вставь Publishable Key выше и нажми «Сохранить параметры базы»!");
+
+  msg.textContent = "⏳ Вхожу...";
+  const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
+  if (error) {
+    msg.textContent = "❌ " + error.message;
+    return;
+  }
+  sbUser = data.user;
+  updateSyncStatusUi();
+  await loadData();
+  renderSettings();
+  alert("Вход в облако выполнен! Теперь сайт работает через Supabase.");
+}
+
+async function sbLogout(){
+  if (sbClient) await sbClient.auth.signOut();
+  sbUser = null;
+  updateSyncStatusUi();
+  await loadData();
+  renderSettings();
+}
+
+async function migrateLocalToCloud(){
+  if (!isCloudActive()) return alert("Сначала войди в облако!");
+  if (!confirm("Выгрузить все локальные предметы, конспекты и карточки с этого ноутбука в облако?")) return;
+  const btn = $("#migBtn"); btn.disabled = true; btn.textContent = "⏳ Выгружаю в облако...";
+  try {
+    const lSubs = await idbAll("subjects");
+    const lNotes = await idbAll("notes");
+    const lCards = await idbAll("cards");
+
+    for (const s of lSubs) {
+      await sbClient.from("subjects").upsert({ ...s, user_id: sbUser.id });
+    }
+    for (const n of lNotes) {
+      await sbClient.from("notes").upsert({ ...n, user_id: sbUser.id });
+    }
+    for (const c of lCards) {
+      await sbClient.from("cards").upsert({ ...c, user_id: sbUser.id });
+    }
+    alert(`Успешно перенесено в облако: ${lSubs.length} предметов, ${lNotes.length} вопросов, ${lCards.length} карточек! Теперь они сразу доступны и на телефоне.`);
+    await loadData();
+  } catch (e) {
+    alert("Ошибка переноса: " + e.message);
+  } finally {
+    if ($("#migBtn")) { $("#migBtn").disabled = false; $("#migBtn").textContent = "⬆ Перенести локальные конспекты в облако"; }
+  }
+}
+
 async function deleteCurrentSubject(){ if(!confirm(`Удалить предмет «${curSub()?.name}»?`))return; await dbDel("subjects",curSubId); for(const n of subNotes())await dbDel("notes",n.id); for(const c of subCards())await dbDel("cards",c.id); curSubId=null; curNoteId=null; await loadData(); }
 async function exportBackup(){ const data={subjects:await dbAll("subjects"),notes:await dbAll("notes"),cards:await dbAll("cards")}; const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"})); a.download=`studyhub_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
 async function importBackup(inp){ const f=inp.files[0]; if(!f)return; try{ const d=JSON.parse(await f.text()); for(const s of(d.subjects||[]))await dbPut("subjects",s); for(const n of(d.notes||[]))await dbPut("notes",n); for(const c of(d.cards||[]))await dbPut("cards",c); await loadData(); alert("Копия загружена!"); }catch{ alert("Неверный файл копии"); } }
 
-show(curView); loadData();
+(async () => {
+  initSupabase();
+  if (sbClient) {
+    try {
+      const { data: { session } } = await sbClient.auth.getSession();
+      sbUser = session ? session.user : null;
+    } catch {}
+  }
+  show(curView);
+  await loadData();
+})();
 </script>
 </body>
 </html>
