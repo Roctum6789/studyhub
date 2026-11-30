@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
@@ -24,7 +23,7 @@ input,select{font:inherit;color:var(--text);background:var(--bg);border:1px soli
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{max-width:1180px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}.logo span{color:var(--pri)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}.logo span{color:var(--pri)}.logo small{font-size:11px;font-weight:600;color:var(--muted);margin-left:4px}
 .sync-tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
 .sync-tag.cloud{background:rgba(34,197,94,.18);color:var(--good)}
 .sync-tag.local{background:var(--card);color:var(--muted);border:1px solid var(--line)}
@@ -99,18 +98,23 @@ th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-ali
 .modal img{max-width:100%;max-height:92vh;border-radius:10px;background:#fff;padding:6px}.hidden{display:none!important}
 nav.tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs .sm{display:none}
+
 @media (max-width:860px){
   body{font-size:16px}header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}.bar{gap:8px;flex-wrap:nowrap;padding-block:8px}
-  .logo{font-size:17px}.sub-pick select{max-width:130px;font-size:13px}.theme{margin-left:auto;padding:5px 9px}
+  .logo{font-size:17px}.logo small{display:none}.sub-pick select{max-width:120px;font-size:13px}.theme{margin-left:auto;padding:5px 9px}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;flex-wrap:nowrap;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
   nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;border-radius:10px;min-width:0}
   nav.tabs button.on{background:transparent}nav.tabs button.on svg{background:var(--pri-soft);border-radius:99px;padding:2px 10px;box-sizing:content-box}
   nav.tabs svg{display:block}nav.tabs .lg{display:none}nav.tabs .sm{display:block}
   main{padding-block:12px calc(86px + env(safe-area-inset-bottom,0px))}.card{padding:14px;border-radius:14px}h1{font-size:21px}
   .qwrap{grid-template-columns:minmax(0,1fr);gap:10px}
-  aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 49px);z-index:15;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:8px;border-radius:12px;scrollbar-width:none}
-  aside::-webkit-scrollbar{display:none}aside .lec,aside .sbox,.qbtn .t{display:none}.qbtn{flex:none;width:auto;padding:0}
-  .qbtn .n{width:38px;height:38px;border-radius:10px;font-size:15px}.qbtn.on .n{background:var(--pri);color:#fff;border-color:var(--pri)}.qbtn.on{background:transparent}
+  aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 49px);z-index:15;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:8px;border-radius:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  aside::-webkit-scrollbar{display:none}aside .lec{display:none}
+  .qbtn{flex:none;width:auto;padding:0}
+  .qbtn .n{width:36px;height:36px;border-radius:10px;font-size:14px}
+  .qbtn.on .n{background:var(--pri);color:#fff;border-color:var(--pri)}
+  .qbtn.on{background:transparent}
+  .qbtn .t{display:none}
   .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 5px;font-size:12.5px}.tools>.btn{width:100%}.rate{width:100%}.rate button{flex:1;padding:8px 4px}
   .pager{flex-direction:column}.pager .btn{width:100%;text-align:left}.ticket,.grid2{grid-template-columns:1fr}.timer{font-size:40px}
 }
@@ -119,8 +123,7 @@ nav.tabs .sm{display:none}
 <body>
 <header>
   <div class="bar">
-    <div class="logo">Study<span>Hub</span></div>
-    <span class="sync-tag local" id="syncStatusTag">💾 Локально</span>
+    <div class="logo">Study<span>Hub</span><small>v4</small></div>
     <div class="sub-pick">
       <select id="subSelect" title="Предмет"></select>
       <button class="mini-btn" onclick="quickAddSubject()" title="Новый предмет">+</button>
@@ -129,7 +132,7 @@ nav.tabs .sm{display:none}
       <button data-v="qs"><svg viewBox="0 0 24 24"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17a2 2 0 0 1 2-2h11.5M9 8.5h6"/></svg><span class="lg">Конспекты и карточки</span><span class="sm">Конспекты</span></button>
       <button data-v="exam"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span class="lg">Пробная карточка</span><span class="sm">Билет</span></button>
       <button data-v="upload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lg">Загрузить</span><span class="sm">Загрузить</span></button>
-      <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lg">Настройки</span><span class="sm">Ещё</span></button>
+      <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lg">Настройки</span><span class="sm">Ещё</span></button>
     </nav>
     <button class="theme" id="themeBtn" title="Тема">◐</button>
   </div>
@@ -163,32 +166,13 @@ let noteMode=store.get("noteMode","full"), curView=store.get("view","qs"), quiz=
 let searchQuery="", pendingQueue=[], examState=null, timerId=null, libArchMod=null;
 if (!["qs","exam","upload","set"].includes(curView)) curView = "qs";
 
-/* ---------- SUPABASE КЛИЕНТ И АВТОРИЗАЦИЯ ---------- */
 let sbClient = null, sbUser = null;
 function initSupabase(){
   const url = localStorage.getItem("sh_sb_url") || DEFAULT_SB_URL;
   const key = localStorage.getItem("sh_sb_key") || "";
-  if (url && key && window.supabase) {
-    try {
-      sbClient = window.supabase.createClient(url, key);
-    } catch { sbClient = null; }
-  } else { sbClient = null; }
+  if (url && key && window.supabase) { try { sbClient = window.supabase.createClient(url, key); } catch { sbClient = null; } } else { sbClient = null; }
 }
 const isCloudActive = () => Boolean(sbClient && sbUser);
-
-function updateSyncStatusUi(){
-  const tag = $("#syncStatusTag");
-  if (!tag) return;
-  if (isCloudActive()) {
-    tag.className = "sync-tag cloud";
-    tag.textContent = "☁️ Облако";
-    tag.title = `Синхронизация активна: ${sbUser.email}`;
-  } else {
-    tag.className = "sync-tag local";
-    tag.textContent = "💾 Локально";
-    tag.title = "Данные хранятся в памяти этого браузера. Войди в аккаунт в Настройках для облака.";
-  }
-}
 
 const savedTheme = store.get("theme", null);
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -199,7 +183,6 @@ $("#themeBtn").onclick = () => {
   document.documentElement.dataset.theme = nxt; store.set("theme", nxt);
 };
 
-/* ---------- ЛОКАЛЬНАЯ БАЗА (INDEXED DB) ---------- */
 function openDb(){
   return new Promise((res,rej)=>{
     const r = indexedDB.open(DB_NAME,1);
@@ -216,29 +199,16 @@ async function idbAll(st){ const d=await openDb(); return new Promise((res,rej)=
 async function idbPut(st,it){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).put(it); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
 async function idbDel(st,id){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
 
-/* ---------- ЕДИНЫЙ АДАПТЕР (ОБЛАКО ИЛИ ЛОКАЛЬНО) ---------- */
 async function dbAll(st){
-  if (isCloudActive()) {
-    const { data, error } = await sbClient.from(st).select("*");
-    if (error) throw error;
-    return data || [];
-  }
+  if (isCloudActive()) { const { data, error } = await sbClient.from(st).select("*"); if (error) throw error; return data || []; }
   return idbAll(st);
 }
 async function dbPut(st, item){
-  if (isCloudActive()) {
-    const { error } = await sbClient.from(st).upsert({ ...item, user_id: sbUser.id });
-    if (error) throw error;
-    return;
-  }
+  if (isCloudActive()) { const { error } = await sbClient.from(st).upsert({ ...item, user_id: sbUser.id }); if (error) throw error; return; }
   return idbPut(st, item);
 }
 async function dbDel(st, id){
-  if (isCloudActive()) {
-    const { error } = await sbClient.from(st).delete().eq("id", id);
-    if (error) throw error;
-    return;
-  }
+  if (isCloudActive()) { const { error } = await sbClient.from(st).delete().eq("id", id); if (error) throw error; return; }
   return idbDel(st, id);
 }
 
@@ -256,12 +226,7 @@ const subCards = () => allCards.filter(c => c.subject_id === curSubId);
 const curSub = () => subjects.find(s => s.id === curSubId);
 
 async function loadData(){
-  try {
-    subjects = await dbAll("subjects");
-  } catch (e) {
-    console.warn("Ошибка загрузки subjects, fallback to local:", e);
-    subjects = await idbAll("subjects");
-  }
+  try { subjects = await dbAll("subjects"); } catch { subjects = await idbAll("subjects"); }
   if (!subjects.length) {
     const def = { id: genId(), name: "Общие материалы", color: "#2563eb", created_at: new Date().toISOString() };
     await dbPut("subjects", def); subjects = [def];
@@ -269,20 +234,15 @@ async function loadData(){
   subjects.sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
   if (!curSubId || !subjects.find(s => s.id === curSubId)) curSubId = subjects[0].id;
   store.set("curSubId", curSubId);
-
   try {
     allNotes = (await dbAll("notes")).sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
     allCards = (await dbAll("cards")).sort((a,b) => (b.created_at||"").localeCompare(a.created_at||""));
-  } catch (e) {
-    console.warn("Ошибка загрузки notes/cards:", e);
-    allNotes = await idbAll("notes");
-    allCards = await idbAll("cards");
+  } catch {
+    allNotes = await idbAll("notes"); allCards = await idbAll("cards");
   }
-
   const sel = $("#subSelect");
   sel.innerHTML = subjects.map(s => `<option value="${s.id}" ${s.id===curSubId?"selected":""}>${esc(s.name)}</option>`).join("");
   sel.onchange = () => { curSubId = sel.value; store.set("curSubId", curSubId); curNoteId = null; quiz = false; examState = null; renderCurrentView(); };
-  updateSyncStatusUi();
   renderCurrentView();
 }
 
@@ -294,12 +254,9 @@ async function quickAddSubject(){
   await loadData();
 }
 
-/* ---------- МАТЕМАТИКА И MARKDOWN ---------- */
 const MATH_RE = /\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$|\\\[([\s\S]+?)\\\]|\\\(([^\n]+?)\\\)/g;
 function fixMath(s){
-  return String(s ?? "")
-    .replace(/\$\$([^$\n]+?)\$(?!\$)/g, (_, b) => `$$${b}$$`)
-    .replace(/(^|[\s(])\$([^$\n]+?)\$\$(?=[\s.,;:!?)|]|$)/gm, (_, p, b) => `${p}$$${b}$$`);
+  return String(s ?? "").replace(/\$\$([^$\n]+?)\$(?!\$)/g, (_,b)=>`$$${b}$$`).replace(/(^|[\s(])\$([^$\n]+?)\$\$(?=[\s.,;:!?)|]|$)/gm, (_,p,b)=>`${p}$$${b}$$`);
 }
 function katexHtml(tex, display){
   if (window.katex && typeof katex.renderToString === "function") {
@@ -360,7 +317,6 @@ function renderCurrentView(){
   if (curView === "set") renderSettings();
 }
 
-/* ---------- КОНСПЕКТЫ (ЛЕКЦИИ -> ВОПРОСЫ) ---------- */
 function renderSideButtons(list, fullList){
   if (!list.length) return `<div class="muted" style="font-size:13px;padding:6px">Ничего не найдено</div>`;
   let html = "", lastLec = null;
@@ -383,8 +339,8 @@ function renderQs(){
     side.innerHTML = `<div class="lec">${esc(curSub()?.name)}</div><div class="muted" style="font-size:13px;padding:6px">Пусто</div>`;
     qcard.innerHTML = `<div style="text-align:center;padding:22px 8px"><span class="pill">${esc(curSub()?.name)}</span>
       <h2 style="margin-top:10px">В этом предмете пока нет лекций и вопросов</h2>
-      <p class="muted">Загрузи файл лекции или целый архив — сайт автоматически разделит лекцию на отдельные вопросы и сделает карточки к каждому.</p>
-      <button class="btn pri" onclick="show('upload')">📤 Загрузить файлы или архив</button></div>`;
+      <p class="muted">Загрузи файл лекции или архив — сайт разделит её на вопросы и карточки.</p>
+      <button class="btn pri" onclick="show('upload')">📤 Загрузить файл</button></div>`;
     return;
   }
   const q = searchQuery.trim().toLowerCase();
@@ -393,7 +349,7 @@ function renderQs(){
   store.set("curNoteId", curNoteId);
   const idx = fullList.findIndex(n => n.id === curNoteId), n = fullList[idx];
 
-  side.innerHTML = `<input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск по лекциям и вопросам..." oninput="searchQuery=this.value;renderSideOnly();">
+  side.innerHTML = `<input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск..." oninput="searchQuery=this.value;renderSideOnly();">
     <div id="sideBtns">${renderSideButtons(list, fullList)}</div>`;
 
   const act = side.querySelector(".qbtn.on");
@@ -412,7 +368,7 @@ function renderQs(){
     if (unused.length) {
       bodyHtml += `<h3>Схемы и графики</h3>` + unused.map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><span><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</span>${noteMode==='full'?`<button class="fig-del" onclick="removeFigure('${n.id}',${x.i})">✕ Убрать</button>`:""}</figcaption></figure>`).join("");
     }
-    if (n.legacy_img_warn) bodyHtml += `<div class="tip"><span>Схемы из старого Word</span>Часть схем в .docx была в формате .wmf/.emf. Пересохрани документ в PDF и загрузи — схемы вырежутся автоматически.</div>`;
+    if (n.legacy_img_warn) bodyHtml += `<div class="tip"><span>Схемы из старого Word</span>Часть схем в .docx была в формате .wmf/.emf. Пересохрани в PDF и загрузи.</div>`;
   } else if (noteMode === "raw") bodyHtml = `<div class="raw">${esc(n.raw_text)}</div>`;
   else bodyHtml = buildCardsHtml(n, fullList);
 
@@ -420,7 +376,7 @@ function renderQs(){
     <div class="qhead">
       <div>
         <span class="pill">Вопрос ${idx+1} из ${fullList.length} · ${esc(lecOf(n))}</span>
-        <button class="fig-del" style="margin-left:6px" onclick="renameNotePrompt('${n.id}')" title="Переименовать лекцию или вопрос">✎</button>
+        <button class="fig-del" style="margin-left:6px" onclick="renameNotePrompt('${n.id}')" title="Переименовать">✎</button>
         <h1 style="margin-top:8px">${esc(n.title)}</h1>
       </div>
       <div class="seg">
@@ -438,7 +394,7 @@ function renderQs(){
       <button class="btn bad" onclick="deleteNote('${n.id}')">Удалить</button>
     </div>
     <div class="content ${(quiz && (noteMode==='full'||noteMode==='short'))?'quiz':''}">
-      <div class="veil"><div class="card"><b>Напиши ответ по памяти</b><p class="muted">Распиши «${esc(n.title)}» на листе с формулами и схемами, потом открой и сверь.</p><button class="btn pri" onclick="quiz=false;renderQs();">Показать ответ</button></div></div>
+      <div class="veil"><div class="card"><b>Напиши ответ по памяти</b><p class="muted">Распиши «${esc(n.title)}» на листе, потом открой и сверь.</p><button class="btn pri" onclick="quiz=false;renderQs();">Показать ответ</button></div></div>
       <div class="body">${bodyHtml}</div>
     </div>
     <div class="pager">${prev?`<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>`:`<span></span>`}${next?`<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>`:`<span></span>`}</div>`;
@@ -447,15 +403,14 @@ function renderQs(){
 async function generateRichShort(title, fullText, images, model){
   const imgs = (images || []).filter(Boolean);
   const figNote = imgs.length ? `Используй схемы ${imgs.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")} прямо в тексте.` : "";
-  const schema = { type:"OBJECT", properties:{ short_markdown:{ type:"STRING", description:"Развёрнутая шпаргалка для экзаменационного билета (200-450 слов) с формулами в LaTeX, определениями и списками." } }, required:["short_markdown"] };
-  const ai = await callGemini(model || "gemini-3.5-flash-lite", [{ text: `Составь РАЗВЁРНУТУЮ шпаргалку «Для карточки» по вопросу "${title}" (объём 200–450 слов — всё, что нужно успеть написать на зачёте на листке).
-ОБЯЗАТЕЛЬНАЯ СТРУКТУРА:
+  const schema = { type:"OBJECT", properties:{ short_markdown:{ type:"STRING", description:"Развёрнутая шпаргалка (200-450 слов) с формулами LaTeX." } }, required:["short_markdown"] };
+  const ai = await callGemini(model || "gemini-3.5-flash-lite", [{ text: `Составь РАЗВЁРНУТУЮ шпаргалку «Для карточки» по вопросу "${title}" (объём 200–450 слов — всё для ответа на экзамене).
+СТРУКТУРА:
 1. [def]**Главное определение** — ...[/def]
-2. ${figNote || "Ключевая суть / условие работы"}
-3. **Основные формулы и расчёты** (выпиши ВСЕ ключевые формулы вопроса в LaTeX $...$ и $$...$$ с расшифровкой величин).
-4. **Принцип работы / этапы / свойства** (нумерованным или маркированным списком, плюсы и минусы).
-5. [key]Короткий итог.[/key]
-СТРОГО ЗАПРЕЩЕНО писать короткую отписку в 2–4 предложения!
+2. ${figNote || "Суть работы"}
+3. **Основные формулы и расчёты** (выпиши ВСЕ формулы в LaTeX $...$ и $$...$$ с расшифровкой).
+4. **Принцип работы / этапы** (списком).
+5. [key]Итог.[/key]
 
 Исходный материал:
 ${String(fullText || "").slice(0, 60000)}` }], schema);
@@ -468,9 +423,7 @@ async function rebuildShort(noteId){
   try {
     const src = n.full_md || n.summary_md || n.raw_text || "";
     n.short_md = await generateRichShort(n.title, src, n.images, "gemini-3.5-flash-lite");
-    n.tldr = n.short_md;
-    await dbPut("notes", n);
-    renderQs();
+    n.tldr = n.short_md; await dbPut("notes", n); renderQs();
   } catch (e) { alert(e.message); }
   finally { if ($("#rebuildShortBtn")) { $("#rebuildShortBtn").disabled = false; $("#rebuildShortBtn").textContent = "↻ Сделать подробнее (ИИ)"; } }
 }
@@ -496,7 +449,6 @@ function downloadNoteMd(noteId){
   a.download = `${n.title.replace(/[^\wа-яА-ЯёЁ-]+/g, "_")}.md`; a.click();
 }
 
-/* ---------- КАРТОЧКИ ВНУТРИ КОНСПЕКТОВ ---------- */
 function buildCardsHtml(note, fullList){
   const curLec = lecOf(note);
   const lecNoteIds = new Set(fullList.filter(x => lecOf(x) === curLec).map(x => x.id));
@@ -506,7 +458,7 @@ function buildCardsHtml(note, fullList){
   const pool = onlyUnknown ? base.filter(c => !c.known) : base;
 
   const noteMap = Object.fromEntries(fullList.map((n,i) => [n.id, { n, num: i + 1 }]));
-  let stage = `<p class="muted" style="text-align:center;margin:16px 0">Нет карточек по выбранному фильтру.</p>`;
+  let stage = `<p class="muted" style="text-align:center;margin:16px 0">Нет карточек по фильтру.</p>`;
   if (pool.length) {
     if (studyIdx >= pool.length) studyIdx = 0;
     const c = pool[studyIdx], info = noteMap[c.note_id];
@@ -545,7 +497,7 @@ function buildCardsHtml(note, fullList){
       <button class="btn pri" id="moreCardsBtn" onclick="moreCards('${note.id}')">+ Ещё 6 (ИИ)</button>
     </div>${stage}
     <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
-      <div class="grid2"><input id="manQ" placeholder="Свой вопрос к этому вопросу ($...$)"><input id="manA" placeholder="Ответ"></div>
+      <div class="grid2"><input id="manQ" placeholder="Свой вопрос ($...$)"><input id="manA" placeholder="Ответ"></div>
       <button class="btn" onclick="addManualCard('${note.id}')">+ Добавить карточку</button>
     </div>
     <div style="margin-top:14px"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:4px">Карточки (${base.length})</div>${groupedHtml}</div>`;
@@ -577,7 +529,6 @@ async function delCard(id){ await dbDel("cards",id); await loadData(); }
   },{passive:true});
 })();
 
-/* ---------- ПРОБНАЯ КАРТОЧКА ---------- */
 function pickWeighted(pool){
   const copy=[...pool], out=[], need=Math.min(2,copy.length);
   while (out.length < need) {
@@ -593,7 +544,7 @@ function renderExamStart(){
   const list=subNotes(), lecs=subLectures();
   if (!list.length) { $("#exam").innerHTML=`<div class="card" style="text-align:center"><h2>Нет конспектов</h2><button class="btn pri" onclick="show('upload')">📤 Загрузить</button></div>`; return; }
   $("#exam").innerHTML=`<div class="card" style="text-align:center"><span class="pill">Как на контрольной · ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Пробная карточка</h1>
-    <p class="muted">Вытяни ${Math.min(2,list.length)} вопроса и распиши ответы по памяти. Слабые вопросы выпадают чаще.</p>
+    <p class="muted">Вытяни ${Math.min(2,list.length)} вопроса и распиши ответы по памяти.</p>
     <div class="opts" style="margin-top:12px"><span>Лекции:</span>${lecs.map((l,i)=>`<label><input type="checkbox" class="ex-lec" value="${i}" checked> ${esc(l)}</label>`).join("")}</div>
     <div class="opts"><span>Время:</span><label><input type="radio" name="tm" value="20"> 20 мин</label><label><input type="radio" name="tm" value="30" checked> 30 мин</label><label><input type="radio" name="tm" value="40"> 40 мин</label></div>
     <button class="btn pri" style="font-size:17px;padding:10px 22px" onclick="startExam()">Вытянуть карточку</button></div>`;
@@ -625,39 +576,31 @@ function renderExam(){
 }
 async function rateExam(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=r; await dbPut("notes",n); } renderExam(); }
 
-/* ---------- ЗАГРУЗКА И РАСПАКОВКА АРХИВОВ ---------- */
 function renderUpload(){
   $("#v-upload").innerHTML=`<div class="card" style="max-width:740px;margin:0 auto">
     <span class="pill">Предмет: ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить лекции или архив</h1>
-    <p class="muted">Форматы: <b>PDF</b> (с вырезкой схем), <b>DOC / DOCX</b>, <b>PPT / PPTX</b>, <b>ODT / ODP</b>, <b>TXT / MD</b> и архивы <b>ZIP, RAR, 7Z, TAR, GZ</b>.</p>
+    <p class="muted">Форматы: <b>PDF</b>, <b>DOC/DOCX</b>, <b>PPT/PPTX</b>, <b>TXT/MD</b> и архивы <b>ZIP, RAR, 7Z</b>.</p>
     <div class="drop"><input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md,.zip,.rar,.7z,.tar,.gz,.tgz,.tbz2,.txz" onchange="onFilesPicked()"></div>
     <div id="queueBox" class="hidden"></div>
-    <div style="margin-bottom:12px"><label class="muted" style="font-size:12px">Название лекции (необязательно — если пусто, ИИ определит сам)</label><input id="customLecInp" placeholder="Например: Лекция 4 · Детектирование сигналов"></div>
+    <div style="margin-bottom:12px"><label class="muted" style="font-size:12px">Название лекции (необязательно)</label><input id="customLecInp" placeholder="Например: Лекция 4 · Детектирование сигналов"></div>
     <div class="grid2">
       <div><label class="muted" style="font-size:12px">Подробность</label><select id="detailLevel"><option value="short">Краткая шпаргалка</option><option value="standard" selected>Стандартный конспект</option><option value="detailed">Подробный разбор</option></select></div>
-      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (точнее схемы)</option></select></div>
+      <div><label class="muted" style="font-size:12px">Модель Gemini</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite</option><option value="gemini-3.8-flash">Gemini 3.8 Flash</option></select></div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px;cursor:pointer">
-      <input type="checkbox" id="splitQuestionsChk" style="width:auto" checked> Разбивать лекцию на отдельные вопросы (если в файле несколько тем/вопросов)
+      <input type="checkbox" id="splitQuestionsChk" style="width:auto" checked> Разбивать лекцию на отдельные вопросы
     </label>
-    <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="runUploadQueue()">✨ Обработать и разложить по вопросам + карточкам</button>
+    <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="runUploadQueue()">✨ Обработать и создать конспекты + карточки</button>
     <div id="upMsg" class="def hidden" style="margin-top:12px"></div>
   </div>`;
 }
 
 async function unpackArchive(name, buf){
   const ext = name.toLowerCase().split(".").pop(), out = [];
-  const keepFile = (path) => {
-    const base = path.split("/").pop();
-    if (!base || path.includes("__MACOSX/") || base.startsWith("._") || base.startsWith(".")) return false;
-    return STUDY_EXTS.has(base.toLowerCase().split(".").pop());
-  };
+  const keepFile = (path) => { const base = path.split("/").pop(); return base && !path.includes("__MACOSX/") && !base.startsWith(".") && STUDY_EXTS.has(base.toLowerCase().split(".").pop()); };
   if (ext === "zip") {
     const zip = await JSZip.loadAsync(buf);
-    for (const p of Object.keys(zip.files).sort()) {
-      if (zip.files[p].dir || !keepFile(p)) continue;
-      out.push({ name: p.split("/").pop(), path: p, buf: await zip.files[p].async("arraybuffer") });
-    }
+    for (const p of Object.keys(zip.files).sort()) { if (zip.files[p].dir || !keepFile(p)) continue; out.push({ name: p.split("/").pop(), path: p, buf: await zip.files[p].async("arraybuffer") }); }
     return out;
   }
   if (!libArchMod) {
@@ -681,11 +624,7 @@ async function onFilesPicked(){
   pendingQueue = [];
   if (!files.length) { qBox.classList.add("hidden"); return; }
   const hasArchive = files.some(f => ARCHIVE_EXTS.has(f.name.toLowerCase().split(".").pop()));
-  if (!hasArchive && files.length === 1) {
-    qBox.classList.add("hidden");
-    pendingQueue.push({ name: files[0].name, path: files[0].name, buf: await files[0].arrayBuffer(), checked: true });
-    return;
-  }
+  if (!hasArchive && files.length === 1) { qBox.classList.add("hidden"); pendingQueue.push({ name: files[0].name, path: files[0].name, buf: await files[0].arrayBuffer(), checked: true }); return; }
   msg.classList.remove("hidden"); msg.textContent = "⏳ Распаковываю архив...";
   try {
     for (const f of files) {
@@ -693,7 +632,7 @@ async function onFilesPicked(){
       if (ARCHIVE_EXTS.has(ext)) { for (const it of await unpackArchive(f.name, buf)) pendingQueue.push({ ...it, checked: true }); }
       else if (STUDY_EXTS.has(ext)) pendingQueue.push({ name: f.name, path: f.name, buf, checked: true });
     }
-    if (!pendingQueue.length) { msg.textContent = "⚠️ Подходящих учебных файлов не найдено."; qBox.classList.add("hidden"); return; }
+    if (!pendingQueue.length) { msg.textContent = "⚠️ Подходящих файлов не найдено."; qBox.classList.add("hidden"); return; }
     msg.classList.add("hidden"); renderQueueBox();
   } catch (e) { msg.textContent = "❌ Ошибка распаковки: " + e.message; qBox.classList.add("hidden"); }
 }
@@ -702,220 +641,34 @@ function renderQueueBox(){
   const qBox = $("#queueBox"); qBox.classList.remove("hidden");
   qBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px">
       <b>Найдено файлов: ${pendingQueue.length}</b><button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="toggleAllQueue()">Выбрать / снять</button></div>
-    <div class="q-list">${pendingQueue.map((it,i)=>`<label class="q-item"><input type="checkbox" ${it.checked?'checked':''} onchange="pendingQueue[${i}].checked=this.checked"><span>${esc(it.path)} <span class="muted">(${Math.max(1,Math.round(it.buf.byteLength/1024))} КБ)</span></span></label>`).join("")}</div>`;
+    <div class="q-list">${pendingQueue.map((it,i)=>`<label class="q-item"><input type="checkbox" ${it.checked?'checked':''} onchange="pendingQueue[${i}].checked=this.checked"><span>${esc(it.path)}</span></label>`).join("")}</div>`;
 }
 function toggleAllQueue(){ const allOn=pendingQueue.every(x=>x.checked); pendingQueue.forEach(x=>x.checked=!allOn); renderQueueBox(); }
-
-function ommlChild(p,name){ const ch=Array.from(p.children||[]).find(c=>c.localName===name); return ch?ommlToLatex(ch):""; }
-function ommlToLatex(n){
-  if(!n)return""; const ln=n.localName;
-  if(ln==="t")return n.textContent||"";
-  if(ln==="f")return `\\frac{${ommlChild(n,"num")}}{${ommlChild(n,"den")}}`;
-  if(ln==="sSup")return `${ommlChild(n,"e")}^{${ommlChild(n,"sup")}}`;
-  if(ln==="sSub")return `${ommlChild(n,"e")}_{${ommlChild(n,"sub")}}`;
-  if(ln==="sSubSup")return `${ommlChild(n,"e")}_{${ommlChild(n,"sub")}}^{${ommlChild(n,"sup")}}`;
-  if(ln==="rad")return `\\sqrt{${ommlChild(n,"e")}}`;
-  if(ln==="d")return `(${ommlChild(n,"e")})`;
-  if(ln==="nary")return `\\sum_{${ommlChild(n,"sub")}}^{${ommlChild(n,"sup")}} ${ommlChild(n,"e")}`;
-  return Array.from(n.children||[]).map(ommlToLatex).join("");
-}
-function walkDocx(n){
-  const ln=n.localName;
-  if(ln==="t"&&n.namespaceURI?.includes("wordprocessingml"))return n.textContent||"";
-  if(ln==="oMath"||ln==="oMathPara")return ` $${ommlToLatex(n).trim()}$ `;
-  if(ln==="br"||ln==="cr")return "\n";
-  if(ln==="tab")return " ";
-  return Array.from(n.children||[]).map(walkDocx).join("");
-}
-const IMG_MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
-async function extractZipImgs(zip,prefix){
-  const images=[]; let legacyWarn=false;
-  for(const p of Object.keys(zip.files).filter(x=>x.startsWith(prefix)&&!zip.files[x].dir).sort()){
-    const ext=p.toLowerCase().split(".").pop();
-    if(ext==="wmf"||ext==="emf"){legacyWarn=true;continue;}
-    const mime=IMG_MIME[ext]; if(!mime||images.length>=16)continue;
-    const b64=await zip.files[p].async("base64");
-    images.push({name:p.split("/").pop(),mimeType:mime,dataUrl:`data:${mime};base64,${b64}`,base64:b64});
-  }
-  return {images,legacyWarn};
-}
-function bufToB64(buf){ const b=new Uint8Array(buf); let s=""; for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000)); return btoa(s); }
-const OFFICE_MIMES = { doc:"application/msword", ppt:"application/vnd.ms-powerpoint", odt:"application/vnd.oasis.opendocument.text", odp:"application/vnd.oasis.opendocument.presentation" };
-
-async function extractBufferContent(filename, buf){
-  const ext = filename.toLowerCase().split(".").pop();
-  if (OFFICE_MIMES[ext]) {
-    if (buf.byteLength > 14 * 1024 * 1024) throw new Error("Файл >14 МБ: пересохрани в .docx или .pdf");
-    return { text:"", images:[], pageCanvases:[], directMime:OFFICE_MIMES[ext], directBuf:buf };
-  }
-  if (ext === "pdf") {
-    const pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
-    let pages = [], pageCanvases = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i), tc = await page.getTextContent();
-      let lastY = null, lines = [], line = "";
-      for (const it of tc.items) {
-        const y = it.transform ? it.transform[5] : 0;
-        if (lastY !== null && Math.abs(y - lastY) > 4) { lines.push(line.trim()); line = ""; }
-        line += it.str + " "; lastY = y;
-      }
-      if (line.trim()) lines.push(line.trim());
-      const txt = lines.filter(Boolean).join("\n");
-      if (txt) pages.push(`--- Страница ${i} ---\n${txt}`);
-      if (pageCanvases.length < 12) {
-        try {
-          const ops = await page.getOperatorList();
-          const hasRaster = ops.fnArray.some(f => f === pdfjsLib.OPS.paintImageXObject || f === pdfjsLib.OPS.paintInlineImageXObject);
-          const pathCount = ops.fnArray.filter(f => f === pdfjsLib.OPS.constructPath).length;
-          if (hasRaster || pathCount > 12 || !txt) {
-            const vp = page.getViewport({ scale: 1.6 });
-            const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-            const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height);
-            await page.render({ canvasContext: ctx, viewport: vp }).promise;
-            const dUrl = c.toDataURL("image/jpeg", 0.88);
-            pageCanvases.push({ pageNum: i, canvas: c, base64: dUrl.split(",")[1], mimeType: "image/jpeg" });
-          }
-        } catch {}
-      }
-    }
-    return { text: pages.join("\n\n"), images: [], pageCanvases, pdfBuf: buf };
-  }
-  if (ext === "docx") {
-    const zip = await JSZip.loadAsync(buf), {images,legacyWarn} = await extractZipImgs(zip,"word/media/");
-    let text = "";
-    try {
-      const xml = await zip.files["word/document.xml"]?.async("string");
-      if (xml) text = Array.from(new DOMParser().parseFromString(xml,"application/xml").getElementsByTagNameNS("*","p")).map(p=>walkDocx(p).trim()).filter(Boolean).join("\n\n");
-    } catch {}
-    if (!text.trim()) text = (await mammoth.extractRawText({ arrayBuffer: buf })).value || "";
-    return { text, images, legacyWarn, pageCanvases: [] };
-  }
-  if (ext === "pptx") {
-    const zip = await JSZip.loadAsync(buf), {images,legacyWarn} = await extractZipImgs(zip,"ppt/media/");
-    const sp = Object.keys(zip.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/i.test(p)).sort((a,b)=>Number(a.match(/\d+/)[0])-Number(b.match(/\d+/)[0]));
-    const dp = new DOMParser(); let slides = [];
-    for (let i=0;i<sp.length;i++) {
-      const lines = Array.from(dp.parseFromString(await zip.files[sp[i]].async("string"),"application/xml").getElementsByTagNameNS("*","t")).map(n=>n.textContent.trim()).filter(Boolean);
-      if (lines.length) slides.push(`--- Слайд ${i+1} ---\n${lines.join("\n")}`);
-    }
-    return { text: slides.join("\n\n"), images, legacyWarn, pageCanvases: [] };
-  }
-  if (ext === "txt" || ext === "md") {
-    try { return { text: new TextDecoder("utf-8",{fatal:true}).decode(buf), images:[], pageCanvases:[] }; }
-    catch { return { text: new TextDecoder("windows-1251").decode(buf), images:[], pageCanvases:[] }; }
-  }
-  throw new Error("Формат не поддерживается");
-}
-
-function autoTrimCanvas(src, pad = 12){
-  const w = src.width, h = src.height, img = src.getContext("2d").getImageData(0,0,w,h).data;
-  let top = h, bot = 0, left = w, right = 0;
-  for (let y = 0; y < h; y += 2) {
-    for (let x = 0; x < w; x += 2) {
-      const k = (y * w + x) * 4;
-      if (img[k] < 245 || img[k+1] < 245 || img[k+2] < 245) {
-        if (y < top) top = y; if (y > bot) bot = y; if (x < left) left = x; if (x > right) right = x;
-      }
-    }
-  }
-  if (top >= bot || left >= right) return src;
-  const x1 = Math.max(0, left - pad), y1 = Math.max(0, top - pad), x2 = Math.min(w, right + pad + 2), y2 = Math.min(h, bot + pad + 2);
-  const out = document.createElement("canvas"); out.width = x2 - x1; out.height = y2 - y1;
-  const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,out.width,out.height);
-  ctx.drawImage(src, x1, y1, out.width, out.height, 0, 0, out.width, out.height);
-  return out;
-}
-function cropBoxFromCanvas(src, box){
-  if (!src || !Array.isArray(box) || box.length !== 4) return null;
-  const [ymin, xmin, ymax, xmax] = box, W = src.width, H = src.height;
-  const x1 = Math.max(0, ((xmin - 24) / 1000) * W), y1 = Math.max(0, ((ymin - 16) / 1000) * H);
-  const x2 = Math.min(W, ((xmax + 24) / 1000) * W), y2 = Math.min(H, ((ymax + 16) / 1000) * H);
-  const cw = Math.round(x2 - x1), ch = Math.round(y2 - y1);
-  if (cw < 30 || ch < 30) return null;
-  const c = document.createElement("canvas"); c.width = cw; c.height = ch;
-  const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,cw,ch);
-  ctx.drawImage(src, x1, y1, cw, ch, 0, 0, cw, ch);
-  return autoTrimCanvas(c, 12).toDataURL("image/jpeg", 0.90);
-}
-
-async function callGemini(model, parts, schema, statusEl){
-  const key = localStorage.getItem("sh_gemini_key") || "";
-  if (!key) throw new Error("Вставь ключ Gemini во вкладке «Настройки»!");
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-  const body = JSON.stringify({ contents:[{parts}], generationConfig:{ temperature:0.25, responseMimeType:"application/json", responseSchema:schema } });
-  let res = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body });
-  if (res.status === 429) {
-    if (statusEl) statusEl.textContent = "⏳ Пауза 15 сек (лимит бесплатного тарифа Gemini)...";
-    await new Promise(r => setTimeout(r, 15000));
-    res = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body });
-  }
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || "Ошибка Gemini API");
-  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!raw) throw new Error("Пустой ответ Gemini");
-  return JSON.parse(raw);
-}
-
-async function detectPdfFigures(pageCanvases, model, msgEl){
-  const out = [];
-  const figSchema = {
-    type:"OBJECT",
-    properties:{ figures:{ type:"ARRAY", items:{ type:"OBJECT", properties:{ page_index:{type:"INTEGER"}, caption:{type:"STRING"}, box_2d:{type:"ARRAY",items:{type:"INTEGER"}} }, required:["page_index","caption","box_2d"] } } },
-    required:["figures"]
-  };
-  for (let start = 0; start < pageCanvases.length; start += 4) {
-    const batch = pageCanvases.slice(start, start + 4);
-    const desc = batch.map((p, i) => `page_index ${i} = Страница ${p.pageNum}`).join(", ");
-    const figPrompt = `Найди на страницах (${desc}) КАЖДЫЙ отдельный график, схему, осциллограмму или рисунок.
-ПРАВИЛА:
-1. КАЖДЫЙ рисунок выделяй ОТДЕЛЬНЫМ объектом (Рис. 1 отдельно, Рис. 2 отдельно). НИКОГДА не объединяй два разных рисунка в одну рамку!
-2. box_2d = [ymin, xmin, ymax, xmax] (0..1000) должен охватывать ТОЛЬКО сам рисунок (все оси, стрелки, подпись «Рис. N...»), БЕЗ абзацев текста и формул вокруг.
-3. Если на странице только текст и формулы — ничего не добавляй для неё.`;
-    const parts = batch.map(p => ({ inlineData: { mimeType: p.mimeType, data: p.base64 } }));
-    parts.push({ text: figPrompt });
-    const res = await callGemini(model, parts, figSchema, msgEl);
-    for (const f of (res.figures || [])) {
-      const pc = batch[f.page_index];
-      const dataUrl = pc ? cropBoxFromCanvas(pc.canvas, f.box_2d) : null;
-      if (dataUrl) out.push({ name: f.caption || `Стр. ${pc.pageNum}`, dataUrl, mimeType: "image/jpeg", base64: dataUrl.split(",")[1] });
-    }
-  }
-  return out;
-}
 
 async function processSingleItem(item, detail, model, customLec, splitMode, msgEl){
   const ext = item.name.toLowerCase().split(".").pop();
   const { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf } = await extractBufferContent(item.name, item.buf);
-
   let finalImages = images.map(im => ({ ...im }));
   if (!finalImages.length && pageCanvases.length) {
     msgEl.textContent = `✂️ ${item.name}: вырезаю схемы со страниц PDF...`;
     finalImages = await detectPdfFigures(pageCanvases, model, msgEl);
   }
-
   msgEl.textContent = `✨ ${item.name}: делю на вопросы, составляю конспекты и карточки...`;
-  const styles = {
-    short:"сжатый конспект (определения, ключевые формулы, вывод).",
-    standard:"чёткий учебный конспект с разделами ###, списками, формулами и таблицами.",
-    detailed:"подробный учебный разбор с выводами формул, таблицами и примерами."
-  };
-  const figHint = finalImages.length
-    ? `Схемы: ${finalImages.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")}. Вставляй [[FIG_номер]] в full_markdown И в short_markdown того вопроса, к которому схема относится, и перечисли индексы его схем в figure_indices.`
-    : "";
-  const splitHint = splitMode
-    ? `Если в лекции есть отдельные вопросы/разделы (например «Вопрос 1...», «Вопрос 2...» или 2–6 крупных тем) — РАЗБЕЙ их в массив questions как отдельные вопросы (обычно 2–6 на лекцию). Если тема одна — верни 1 элемент в questions.`
-    : `Верни ровно 1 обобщённый вопрос в массиве questions.`;
 
-  const prompt = `Ты — опытный преподаватель. Проанализируй учебный файл "${item.name}" и составь структурированный материал на русском языке.
-- lecture_title: название лекции целиком (например "Лекция 4 · Детектирование сигналов").
+  const styles = { short:"сжатый конспект.", standard:"чёткий учебный конспект с разделами ###, формулами и таблицами.", detailed:"подробный разбор с выводами формул и примерами." };
+  const figHint = finalImages.length ? `Схемы: ${finalImages.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")}.` : "";
+  const splitHint = splitMode ? `Разбей лекцию на 2–6 вопросов в массиве questions.` : `Верни ровно 1 вопрос в массиве questions.`;
+
+  const prompt = `Ты — опытный преподаватель. Составь структурированный конспект по файлу "${item.name}" на русском языке.
+- lecture_title: название лекции (например "Лекция 1 · Тема").
 - questions: ${splitHint}
-Для КАЖДОГО вопроса в questions укажи:
-1. title: чёткое название этого вопроса.
-2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк в ячейках!) и теги [def]...[/def], [tip]...[/tip], [key]...[/key]. Все формулы в LaTeX ($...$ и $$...$$), русские индексы в \\text{...}. ${figHint}
-3. short_markdown: РАЗВЁРНУТАЯ шпаргалка «Для карточки» (НЕ краткий пересказ на 2 строчки, а 200–450 слов с сутью для ответа на билете!): [def]определение[/def], схема [[FIG_номер]] (если есть), ВСЕ ключевые формулы в LaTeX с расшифровкой, список принципов работы/шагов, плюсы/минусы и [key]вывод[/key].
-4. key_terms: 3–8 терминов вопроса.
-5. flashcards: 5–8 блиц-карточек (часть обязательно на точные формулы в LaTeX).
-6. figure_indices: номера схем вопроса.`;
+Для КАЖДОго вопроса:
+1. title: название вопроса.
+2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы и теги [def]...[/def], [key]...[/key]. Все формулы в LaTeX ($...$ и $$...$$), русские индексы в \\text{...}. ${figHint}
+3. short_markdown: РАЗВЁРНУТАЯ шпаргалка (200-450 слов): [def]определение[/def], схема [[FIG_номер]], ВСЕ формулы в LaTeX с расшифровкой, шаги списком и [key]вывод[/key].
+4. key_terms: 3–8 терминов.
+5. flashcards: 5–8 блиц-карточек (часть на точные формулы в LaTeX).
+6. figure_indices: номера схем.`;
 
   const schema = {
     type:"OBJECT",
@@ -926,9 +679,7 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
         items:{
           type:"OBJECT",
           properties:{
-            title:{type:"STRING"},
-            full_markdown:{type:"STRING", description:"Подробный учебный конспект вопроса с разделами ###, формулами LaTeX, таблицами и тегами [def], [tip], [key]."},
-            short_markdown:{type:"STRING", description:"Развёрнутая шпаргалка для контрольной (200-450 слов): обязательно [def]определение[/def], все ключевые формулы в LaTeX с расшифровкой, шаги/свойства списком и схема [[FIG_...]]. НЕ писать 2-3 общих предложения."},
+            title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
             key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
             flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}},
             figure_indices:{type:"ARRAY",items:{type:"INTEGER"}}
@@ -941,15 +692,11 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
   };
 
   let parts = [];
-  if (directMime) {
-    parts = [{ inlineData: { mimeType: directMime, data: bufToB64(directBuf) } }, { text: prompt }];
-  } else if (pdfBuf && text.trim().length < 80 && !pageCanvases.length) {
-    parts = [{ inlineData: { mimeType: "application/pdf", data: bufToB64(pdfBuf) } }, { text: prompt }];
-  } else {
+  if (directMime) parts = [{ inlineData: { mimeType: directMime, data: bufToB64(directBuf) } }, { text: prompt }];
+  else if (pdfBuf && text.trim().length < 80 && !pageCanvases.length) parts = [{ inlineData: { mimeType: "application/pdf", data: bufToB64(pdfBuf) } }, { text: prompt }];
+  else {
     parts.push({ text: text.trim() ? prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0,250000) : prompt });
-    for (const im of finalImages.filter(x=>x.mimeType!=="image/svg+xml").slice(0,8)) {
-      parts.push({ inlineData: { mimeType: im.mimeType, data: im.base64 } });
-    }
+    for (const im of finalImages.filter(x=>x.mimeType!=="image/svg+xml").slice(0,8)) parts.push({ inlineData:{mimeType:im.mimeType,data:im.base64} });
   }
 
   const ai = await callGemini(model, parts, schema, msgEl);
@@ -960,16 +707,10 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
 
   for (let qi = 0; qi < qs.length; qi++) {
     const q = qs[qi];
-    const usedSet = new Set([
-      ...((q.figure_indices || []).map(Number)),
-      ...[...((q.full_markdown||"") + " " + (q.short_markdown||"")).matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1]))
-    ]);
+    const usedSet = new Set([...((q.figure_indices || []).map(Number)), ...[...((q.full_markdown||"") + " " + (q.short_markdown||"")).matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1]))]);
     const qImages = [], idxMap = {};
     for (const origIdx of [...usedSet].sort((a,b) => a - b)) {
-      if (finalImages[origIdx]) {
-        idxMap[origIdx] = qImages.length;
-        qImages.push({ name: finalImages[origIdx].name, dataUrl: finalImages[origIdx].dataUrl });
-      }
+      if (finalImages[origIdx]) { idxMap[origIdx] = qImages.length; qImages.push({ name: finalImages[origIdx].name, dataUrl: finalImages[origIdx].dataUrl }); }
     }
     if (qi === 0 && finalImages.length && qs.every(x => !(x.figure_indices||[]).length && !/\[\[FIG_/.test(x.full_markdown||""))) {
       finalImages.forEach(im => qImages.push({ name: im.name, dataUrl: im.dataUrl }));
@@ -979,10 +720,7 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
     let shortMd = remap(q.short_markdown);
     const fullMd = remap(q.full_markdown);
     if (shortMd.length < 360 && fullMd.length > 550) {
-      try {
-        msgEl.textContent = `📝 ${item.name}: разворачиваю карточку для вопроса ${qi+1}...`;
-        shortMd = await generateRichShort(q.title, fullMd, qImages, model);
-      } catch {}
+      try { shortMd = await generateRichShort(q.title, fullMd, qImages, model); } catch {}
     }
 
     const noteId = genId();
@@ -1002,201 +740,87 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
 }
 
 async function runUploadQueue(){
-  if (!pendingQueue.length) {
-    const f = $("#fileInput").files[0];
-    if (!f) return alert("Сначала выбери файл или архив!");
-    await onFilesPicked();
-  }
+  if (!pendingQueue.length) { const f = $("#fileInput").files[0]; if (!f) return alert("Выбери файл!"); await onFilesPicked(); }
   const todo = pendingQueue.filter(x => x.checked);
-  if (!todo.length) return alert("Отметь хотя бы один файл!");
-
+  if (!todo.length) return alert("Отметь файлы!");
   const btn=$("#upBtn"), msg=$("#upMsg"); btn.disabled=true; msg.classList.remove("hidden");
   const detail=$("#detailLevel").value, model=$("#modelChoice").value;
   const customLec=$("#customLecInp").value.trim(), splitMode=$("#splitQuestionsChk").checked;
-  let firstCreatedId = null, errs = [];
-
+  let firstId = null, errs = [];
   for (let i = 0; i < todo.length; i++) {
-    msg.textContent = `⏳ [${i+1} из ${todo.length}] Обрабатываю ${todo[i].name}...`;
+    msg.textContent = `⏳ [${i+1}/${todo.length}] ${todo[i].name}...`;
     try {
       const id = await processSingleItem(todo[i], detail, model, todo.length === 1 ? customLec : "", splitMode, msg);
-      if (!firstCreatedId) firstCreatedId = id;
+      if (!firstId) firstId = id;
       if (i < todo.length - 1) await new Promise(r => setTimeout(r, 1500));
-    } catch (e) {
-      errs.push(`${todo[i].name}: ${e.message}`);
-    }
+    } catch (e) { errs.push(`${todo[i].name}: ${e.message}`); }
   }
   btn.disabled = false;
-  if (firstCreatedId) { curNoteId = firstCreatedId; noteMode = "full"; await loadData(); }
-  if (errs.length) {
-    msg.textContent = `⚠️ Завершено с ошибками (${todo.length - errs.length}/${todo.length}): ` + errs.join("; ");
-  } else {
-    pendingQueue = [];
-    show("qs");
-  }
+  if (firstId) { curNoteId = firstId; noteMode = "full"; await loadData(); }
+  if (errs.length) msg.textContent = `⚠️ Ошибки: ` + errs.join("; "); else { pendingQueue = []; show("qs"); }
 }
 
-async function moreCards(noteId){
-  const n=allNotes.find(x=>x.id===noteId); if(!n)return;
-  const btn=$("#moreCardsBtn"); btn.disabled=true; btn.textContent="⏳...";
-  try {
-    const exist=allCards.filter(c=>c.note_id===noteId).map(c=>c.question).join("\n- ");
-    const src=n.full_md || n.summary_md || n.raw_text || "";
-    const schema={type:"OBJECT",properties:{flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}}},required:["flashcards"]};
-    const ai=await callGemini("gemini-3.5-flash-lite",[{text:`Создай 6 НОВЫХ карточек вопрос-ответ по вопросу "${n.title}" (формулы в LaTeX с парными $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,60000)}`}],schema);
-    for(const c of (ai.flashcards||[])) await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
-    await loadData();
-  } catch(e){ alert(e.message); } finally{ btn.disabled=false; btn.textContent="+ Ещё 6 (ИИ)"; }
-}
-
-/* ---------- НАСТРОЙКИ, ОБЛАЧНЫЙ ВХОД И МИГРАЦИЯ ---------- */
-function renderSettings(){
+async function renderSettings(){
   const savedKey = localStorage.getItem("sh_gemini_key") || "";
   const sbUrl = localStorage.getItem("sh_sb_url") || DEFAULT_SB_URL;
   const sbKey = localStorage.getItem("sh_sb_key") || "";
 
-  let cloudAuthBlock = "";
-  if (isCloudActive()) {
-    cloudAuthBlock = `
-      <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-          <div>☁️ <b>Облако активно:</b> ${esc(sbUser.email)}</div>
-          <button class="btn bad" style="padding:5px 12px;font-size:13px" onclick="sbLogout()">Выйти из облака</button>
-        </div>
-        <p class="muted" style="font-size:13px;margin:8px 0 10px">Все новые конспекты, схемы и карточки сохраняются в твоё облако Supabase и сразу видны на телефоне и ноуте.</p>
-        <button class="btn pri" id="migBtn" onclick="migrateLocalToCloud()">⬆ Перенести локальные конспекты в облако</button>
-      </div>`;
-  } else {
-    cloudAuthBlock = `
-      <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
-        <div class="muted" style="font-size:13px;margin-bottom:8px">Введи email и пароль, которые ты создал в Supabase (Шаг 3):</div>
-        <div class="grid2">
-          <input type="email" id="sbEmailInp" placeholder="Твой email">
-          <input type="password" id="sbPassInp" placeholder="Твой пароль">
-        </div>
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button class="btn pri" id="sbLoginBtn" onclick="sbLogin()">Войти в облако</button>
-        </div>
-        <div id="sbAuthMsg" class="muted" style="font-size:13px;margin-top:6px"></div>
-      </div>`;
-  }
-
-  $("#v-set").innerHTML = `
-    <div class="card" style="max-width:740px;margin:0 auto">
-      <h2 style="margin-top:0">1. Ключ Gemini API</h2>
-      <p class="muted" style="font-size:14px">Бесплатный ключ из Google AI Studio хранится локально в твоём браузере.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px">
-        <button class="btn pri" onclick="saveKey()">Сохранить</button>
+  let cloudAuthBlock = isCloudActive() ? `
+    <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>☁️ <b>Облако:</b> ${esc(sbUser.email)}</div>
+        <button class="btn bad" style="padding:5px 12px;font-size:13px" onclick="sbLogout()">Выйти</button>
       </div>
-      <div id="keyMsg" class="muted" style="font-size:13px;margin-top:6px">${savedKey ? "✅ Ключ сохранён" : "⚠️ Ключ не добавлен"}</div>
-
-      <h2>2. Облачная синхронизация (Supabase)</h2>
-      <p class="muted" style="font-size:14px">Связывает телефон и ноутбук через базу данных. Новые файлы сразу доступны на обоих устройствах.</p>
-      <div class="grid2">
-        <div><label class="muted" style="font-size:12px">Project URL</label><input id="sbUrlInp" value="${esc(sbUrl)}"></div>
-        <div><label class="muted" style="font-size:12px">Publishable Key</label><input type="password" id="sbKeyInp" value="${esc(sbKey)}" placeholder="sb_publishable_..."></div>
-      </div>
-      <button class="btn" onclick="saveSbKeys()">Сохранить параметры базы</button>
-      ${cloudAuthBlock}
-
-      <h2>3. Управление предметами</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <span>Текущий: <b>${esc(curSub()?.name)}</b></span>
-        ${subjects.length > 1 ? `<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>` : `<span class="muted" style="font-size:13px">(нельзя удалить единственный предмет)</span>`}
-      </div>
-
-      <h2>4. Резервная копия (Экспорт / Импорт)</h2>
-      <p class="muted" style="font-size:14px">Позволяет скачать файл со всеми предметами, лекциями и карточками на диск.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" onclick="exportBackup()">⬇ Скачать копию (.json)</button>
-        <label class="btn" style="cursor:pointer">⬆ Загрузить копию
-          <input type="file" accept=".json" style="display:none" onchange="importBackup(this)">
-        </label>
-      </div>
+      <button class="btn pri" id="migBtn" style="margin-top:10px" onclick="migrateLocalToCloud()">⬆ Перенести локальное в облако</button>
+    </div>` : `
+    <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
+      <div class="grid2"><input type="email" id="sbEmailInp" placeholder="Email"><input type="password" id="sbPassInp" placeholder="Пароль"></div>
+      <button class="btn pri" style="margin-top:8px" onclick="sbLogin()">Войти в облако</button>
+      <div id="sbAuthMsg" class="muted" style="font-size:13px;margin-top:6px"></div>
     </div>`;
+
+  $("#v-set").innerHTML = `<div class="card" style="max-width:720px;margin:0 auto">
+    <h2 style="margin-top:0">1. Ключ Gemini API</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px"><button class="btn pri" onclick="saveKey()">Сохранить</button></div>
+    <h2>2. Облачная синхронизация</h2>
+    <div class="grid2"><div><label style="font-size:12px">URL</label><input id="sbUrlInp" value="${esc(sbUrl)}"></div><div><label style="font-size:12px">Key</label><input type="password" id="sbKeyInp" value="${esc(sbKey)}"></div></div>
+    <button class="btn" onclick="saveSbKeys()">Сохранить параметры</button>${cloudAuthBlock}
+    <h2>3. Предмет</h2>
+    <div style="display:flex;gap:8px;align-items:center"><span><b>${esc(curSub()?.name)}</b></span>${subjects.length>1?`<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>`:""}</div>
+  </div>`;
 }
 
-function saveKey(){ const v=$("#apiKeyInp").value.trim(); localStorage.setItem("sh_gemini_key",v); $("#keyMsg").textContent=v?"✅ Ключ сохранён":"Ключ удалён"; }
-
+function saveKey(){ const v=$("#apiKeyInp").value.trim(); localStorage.setItem("sh_gemini_key",v); alert("Ключ сохранён!"); }
 function saveSbKeys(){
-  const url = $("#sbUrlInp").value.trim() || DEFAULT_SB_URL;
-  const key = $("#sbKeyInp").value.trim();
-  localStorage.setItem("sh_sb_url", url);
-  localStorage.setItem("sh_sb_key", key);
-  initSupabase();
-  alert("Параметры базы сохранены!");
-  renderSettings();
+  localStorage.setItem("sh_sb_url", $("#sbUrlInp").value.trim() || DEFAULT_SB_URL);
+  localStorage.setItem("sh_sb_key", $("#sbKeyInp").value.trim());
+  initSupabase(); alert("Сохранено!"); renderSettings();
 }
-
 async function sbLogin(){
-  const email = $("#sbEmailInp").value.trim(), pass = $("#sbPassInp").value.trim();
-  const msg = $("#sbAuthMsg");
+  const email = $("#sbEmailInp").value.trim(), pass = $("#sbPassInp").value.trim(), msg = $("#sbAuthMsg");
   if (!email || !pass) return alert("Введи email и пароль!");
-  if (!sbClient) { initSupabase(); }
-  if (!sbClient) return alert("Сначала вставь Publishable Key выше и нажми «Сохранить параметры базы»!");
-
-  msg.textContent = "⏳ Вхожу...";
+  if (!sbClient) initSupabase();
   const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
-  if (error) {
-    msg.textContent = "❌ " + error.message;
-    return;
-  }
-  sbUser = data.user;
-  updateSyncStatusUi();
-  await loadData();
-  renderSettings();
-  alert("Вход в облако выполнен! Теперь сайт работает через Supabase.");
+  if (error) { msg.textContent = "❌ " + error.message; return; }
+  sbUser = data.user; updateSyncStatusUi(); await loadData(); renderSettings(); alert("Вход выполнен!");
 }
-
-async function sbLogout(){
-  if (sbClient) await sbClient.auth.signOut();
-  sbUser = null;
-  updateSyncStatusUi();
-  await loadData();
-  renderSettings();
-}
-
+async function sbLogout(){ if (sbClient) await sbClient.auth.signOut(); sbUser = null; updateSyncStatusUi(); await loadData(); renderSettings(); }
 async function migrateLocalToCloud(){
-  if (!isCloudActive()) return alert("Сначала войди в облако!");
-  if (!confirm("Выгрузить все локальные предметы, конспекты и карточки с этого ноутбука в облако?")) return;
-  const btn = $("#migBtn"); btn.disabled = true; btn.textContent = "⏳ Выгружаю в облако...";
+  if (!isCloudActive()) return; const btn = $("#migBtn"); btn.disabled = true; btn.textContent = "⏳ Выгружаю...";
   try {
-    const lSubs = await idbAll("subjects");
-    const lNotes = await idbAll("notes");
-    const lCards = await idbAll("cards");
-
-    for (const s of lSubs) {
-      await sbClient.from("subjects").upsert({ ...s, user_id: sbUser.id });
-    }
-    for (const n of lNotes) {
-      await sbClient.from("notes").upsert({ ...n, user_id: sbUser.id });
-    }
-    for (const c of lCards) {
-      await sbClient.from("cards").upsert({ ...c, user_id: sbUser.id });
-    }
-    alert(`Успешно перенесено в облако: ${lSubs.length} предметов, ${lNotes.length} вопросов, ${lCards.length} карточек! Теперь они сразу доступны и на телефоне.`);
-    await loadData();
-  } catch (e) {
-    alert("Ошибка переноса: " + e.message);
-  } finally {
-    if ($("#migBtn")) { $("#migBtn").disabled = false; $("#migBtn").textContent = "⬆ Перенести локальные конспекты в облако"; }
-  }
+    const s = await idbAll("subjects"), n = await idbAll("notes"), c = await idbAll("cards");
+    for(const x of s) await sbClient.from("subjects").upsert({ ...x, user_id: sbUser.id });
+    for(const x of n) await sbClient.from("notes").upsert({ ...x, user_id: sbUser.id });
+    for(const x of c) await sbClient.from("cards").upsert({ ...x, user_id: sbUser.id });
+    alert("Перенесено в облако!"); await loadData();
+  } catch(e) { alert("Ошибка: " + e.message); } finally { if(btn){btn.disabled=false;btn.textContent="⬆ Перенести локальное в облако";} }
 }
-
 async function deleteCurrentSubject(){ if(!confirm(`Удалить предмет «${curSub()?.name}»?`))return; await dbDel("subjects",curSubId); for(const n of subNotes())await dbDel("notes",n.id); for(const c of subCards())await dbDel("cards",c.id); curSubId=null; curNoteId=null; await loadData(); }
-async function exportBackup(){ const data={subjects:await dbAll("subjects"),notes:await dbAll("notes"),cards:await dbAll("cards")}; const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"})); a.download=`studyhub_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
-async function importBackup(inp){ const f=inp.files[0]; if(!f)return; try{ const d=JSON.parse(await f.text()); for(const s of(d.subjects||[]))await dbPut("subjects",s); for(const n of(d.notes||[]))await dbPut("notes",n); for(const c of(d.cards||[]))await dbPut("cards",c); await loadData(); alert("Копия загружена!"); }catch{ alert("Неверный файл копии"); } }
 
 (async () => {
   initSupabase();
-  if (sbClient) {
-    try {
-      const { data: { session } } = await sbClient.auth.getSession();
-      sbUser = session ? session.user : null;
-    } catch {}
-  }
-  show(curView);
-  await loadData();
+  if (sbClient) { try { const { data: { session } } = await sbClient.auth.getSession(); sbUser = session ? session.user : null; } catch {} }
+  updateSyncStatusUi(); show(curView); await loadData();
 })();
 </script>
 </body>
