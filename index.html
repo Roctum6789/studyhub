@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>StudyHub — Подготовка по конспектам</title>
+<title>StudyHub — Конспекты и карточки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
@@ -14,65 +14,37 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
 <style>
-:root{
-  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-  --bg:#f6f7fb; --card:#fff; --text:#1d2433; --muted:#6b7385; --line:#e3e6ee;
-  --pri:#2563eb; --pri-soft:#e8efff;
-  --def:#eaf2ff; --def-b:#2e75b6; --key:#e9f7ec; --key-b:#2f8f4e; --tip:#fff1e6; --tip-b:#d4691b;
-  --bad:#e5484d; --mid:#f5a524; --good:#2fa36b; --none:#c7ccd8;
-  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0f141c; --card:#171e29; --text:#e6e9ef; --muted:#9aa3b5; --line:#2a3342;
-  --pri:#6c9dff; --pri-soft:#1d2a44; --def:#16243a; --def-b:#5a9bdc; --key:#142a1d; --key-b:#4cbf73; --tip:#33220f; --tip-b:#f0954a;
-  --none:#3a4456; --shadow:none; color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#0f141c; --card:#171e29; --text:#e6e9ef; --muted:#9aa3b5; --line:#2a3342;
-  --pri:#6c9dff; --pri-soft:#1d2a44; --def:#16243a; --def-b:#5a9bdc; --key:#142a1d; --key-b:#4cbf73; --tip:#33220f; --tip-b:#f0954a;
-  --none:#3a4456; --shadow:none; color-scheme:dark;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
+:root{--font:"IBM Plex Sans",system-ui,-apple-system,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--line:#e3e6ee;--pri:#2563eb;--pri-soft:#e8efff;--def:#eaf2ff;--def-b:#2e75b6;--key:#e9f7ec;--key-b:#2f8f4e;--tip:#fff1e6;--tip-b:#d4691b;--bad:#e5484d;--mid:#f5a524;--good:#2fa36b;--none:#c7ccd8;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#171e29;--text:#e6e9ef;--muted:#9aa3b5;--line:#2a3342;--pri:#6c9dff;--pri-soft:#1d2a44;--def:#16243a;--def-b:#5a9bdc;--key:#142a1d;--key-b:#4cbf73;--tip:#33220f;--tip-b:#f0954a;--none:#3a4456;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141c;--card:#171e29;--text:#e6e9ef;--muted:#9aa3b5;--line:#2a3342;--pri:#6c9dff;--pri-soft:#1d2a44;--def:#16243a;--def-b:#5a9bdc;--key:#142a1d;--key-b:#4cbf73;--tip:#33220f;--tip-b:#f0954a;--none:#3a4456;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:16.5px/1.6 var(--font);-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;width:100%}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{max-width:1180px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
-.logo span{color:var(--pri)}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}.logo span{color:var(--pri)}
 .sub-pick{display:flex;align-items:center;gap:6px}
-.sub-pick select{width:auto;max-width:180px;padding:5px 10px;font-size:14px;font-weight:600;border-radius:99px;background:var(--card)}
+.sub-pick select{width:auto;max-width:175px;padding:5px 10px;font-size:14px;font-weight:600;border-radius:99px;background:var(--card)}
 .sub-pick .mini-btn{border:1px solid var(--line);background:var(--card);border-radius:99px;width:30px;height:30px;display:grid;place-items:center;font-weight:700}
 nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav.tabs button{border:0;background:transparent;padding:7px 12px;border-radius:10px;font-weight:600;color:var(--muted)}
+nav.tabs button{border:0;background:transparent;padding:7px 11px;border-radius:10px;font-weight:600;color:var(--muted)}
 nav.tabs button.on{background:var(--pri-soft);color:var(--pri)}
 .theme{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px}
 main{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 80px}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:14px}
-h1{text-wrap:balance;font-size:26px;line-height:1.25;margin:0 0 6px;letter-spacing:-.02em}
-h2{font-size:20px;margin:22px 0 10px}
-h3{font-size:18px;margin:20px 0 8px;color:var(--pri)}
-.muted{color:var(--muted)}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--pri-soft);color:var(--pri)}
+h1{font-size:25px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:20px 0 10px}h3{font-size:18px;margin:18px 0 8px;color:var(--pri)}
+.muted{color:var(--muted)}.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--pri-soft);color:var(--pri)}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600;white-space:nowrap}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
-.btn.bad{border-color:var(--bad);color:var(--bad)}
-.btn.ok{background:color-mix(in srgb,var(--good) 16%,transparent);border-color:var(--good);color:var(--good)}
-.btn:hover{border-color:var(--pri)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-/* Вопросы/конспекты */
-.qwrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
-.qwrap>*{min-width:0}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.ok{background:color-mix(in srgb,var(--good) 16%,transparent);border-color:var(--good);color:var(--good)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.qwrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}.qwrap>*{min-width:0}
 aside{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:12px}
-aside .lec{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;margin:6px 6px 6px;display:flex;justify-content:space-between}
+aside .lec{font-size:12px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:4px 6px 6px;display:flex;justify-content:space-between}
 .qbtn{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:9px;font-size:14.5px;line-height:1.3}
-.qbtn:hover{background:var(--bg)}
-.qbtn.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
+.qbtn:hover{background:var(--bg)}.qbtn.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
 .qbtn .n{font-family:var(--mono);flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--bg);border:2px solid var(--none)}
 .dot-bad{border-color:var(--bad)!important}.dot-mid{border-color:var(--mid)!important}.dot-good{border-color:var(--good)!important;background:color-mix(in srgb,var(--good) 18%,transparent)!important}
 .qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
@@ -85,94 +57,53 @@ aside .lec{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:va
 .rate button.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .rate button.on.mid{background:var(--mid);border-color:var(--mid);color:#fff}
 .rate button.on.good{background:var(--good);border-color:var(--good);color:#fff}
-.content{position:relative;margin-top:12px}
-.content.quiz .body{filter:blur(9px);user-select:none;pointer-events:none}
-.veil{display:none;position:absolute;inset:0;z-index:5;justify-content:center;align-items:flex-start;padding-top:40px}
-.content.quiz .veil{display:flex}
+.content{position:relative;margin-top:12px}.content.quiz .body{filter:blur(9px);user-select:none;pointer-events:none}
+.veil{display:none;position:absolute;inset:0;z-index:5;justify-content:center;align-items:flex-start;padding-top:40px}.content.quiz .veil{display:flex}
 .veil .card{max-width:440px;text-align:center}
-.body{overflow-wrap:anywhere}
-.body p{margin:8px 0}
-.body ul,.body ol{padding-left:24px;margin:8px 0}.body li{margin:4px 0}
+.body{overflow-wrap:anywhere}.body p{margin:8px 0}.body ul,.body ol{padding-left:24px;margin:8px 0}.body li{margin:4px 0}
 .body code{background:var(--bg);padding:2px 6px;border-radius:6px;font-family:var(--mono);font-size:14px}
 .def,.key,.tip{border-left:5px solid;border-radius:10px;padding:10px 14px;margin:12px 0}
-.def{background:var(--def);border-color:var(--def-b)}
-.key{background:var(--key);border-color:var(--key-b)}
-.tip{background:var(--tip);border-color:var(--tip-b)}
+.def{background:var(--def);border-color:var(--def-b)}.key{background:var(--key);border-color:var(--key-b)}.tip{background:var(--tip);border-color:var(--tip-b)}
 .key>span,.tip>span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:2px}
-.key>span{color:var(--key-b)}.tip>span{color:var(--tip-b)}
-.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0}
+.key>span{color:var(--key-b)}.tip>span{color:var(--tip-b)}.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0}
 figure{margin:16px auto;text-align:center}
 figure img{max-width:100%;max-height:420px;background:#fff;border-radius:10px;padding:8px;border:1px solid var(--line);cursor:zoom-in}
 figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
-.tw{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.45}
-th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-th{background:var(--pri-soft)}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.term{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.term b{color:var(--pri);display:block;margin-bottom:3px}
+.tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--pri-soft)}
 .pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
-/* Блиц-карточки внутри конспектов */
 .f-card{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--pri);border-radius:16px;min-height:190px;padding:24px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;user-select:none;margin:14px 0}
 .f-lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin-bottom:10px}
-.f-txt{font-size:18px;font-weight:600;max-width:100%;overflow-x:auto}
-.f-ctrl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.f-txt{font-size:18px;font-weight:600;max-width:100%;overflow-x:auto}.f-ctrl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .c-row{border-top:1px dashed var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-/* Пробная карточка */
-.exam{max-width:880px;margin:0 auto}
-.ticket{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.ticket .card{border-top:5px solid var(--pri);margin-bottom:0}
-.ticket .num{font-size:13px;color:var(--muted);font-weight:700}
-.ticket .tt{font-size:18px;font-weight:700;line-height:1.3;margin-top:4px}
-.timer{font-family:var(--mono);font-size:52px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
-.timer.over{color:var(--bad)}
+.exam{max-width:880px;margin:0 auto}.ticket{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.ticket .card{border-top:5px solid var(--pri);margin-bottom:0}
+.ticket .num{font-size:13px;color:var(--muted);font-weight:700}.ticket .tt{font-size:18px;font-weight:700;line-height:1.3;margin-top:4px}
+.timer{font-family:var(--mono);font-size:52px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}.timer.over{color:var(--bad)}
 .opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
-.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}
-.opts input{width:auto}
-/* Схемы по памяти */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
-.drill{margin-bottom:0}.drill h4{margin:0;font-size:15.5px;line-height:1.35}
-.drill .ph{margin-top:10px;height:160px;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;padding:10px}
-.drill img{width:100%;max-height:240px;object-fit:contain;background:#fff;border-radius:10px;margin-top:10px;border:1px solid var(--line);cursor:zoom-in}
-.drill .row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.drill.ok{outline:2px solid var(--good)}.drill.no{outline:2px solid var(--bad)}
-/* Загрузка и настройки */
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}.opts input{width:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-bottom:12px;background:var(--bg)}
 .raw{white-space:pre-wrap;font-size:13.5px;background:var(--bg);padding:14px;border-radius:10px;max-height:440px;overflow-y:auto;border:1px solid var(--line)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
-.modal.on{display:flex}
-.modal img{max-width:100%;max-height:92vh;border-radius:10px;background:#fff;padding:6px}
-.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}.modal.on{display:flex}
+.modal img{max-width:100%;max-height:92vh;border-radius:10px;background:#fff;padding:6px}.hidden{display:none!important}
 nav.tabs svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs .sm{display:none}
 @media (max-width:860px){
-  body{font-size:16px}
-  header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
-  .bar{gap:8px;flex-wrap:nowrap;padding-block:8px}
-  .logo{font-size:17px}
-  .sub-pick select{max-width:135px;font-size:13px}
-  .theme{margin-left:auto;padding:5px 9px}
+  body{font-size:16px}header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}.bar{gap:8px;flex-wrap:nowrap;padding-block:8px}
+  .logo{font-size:17px}.sub-pick select{max-width:130px;font-size:13px}.theme{margin-left:auto;padding:5px 9px}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;flex-wrap:nowrap;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
   nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;font-size:11px;border-radius:10px;min-width:0}
-  nav.tabs button.on{background:transparent}
-  nav.tabs button.on svg{background:var(--pri-soft);border-radius:99px;padding:2px 10px;box-sizing:content-box}
-  nav.tabs svg{display:block}
-  nav.tabs .lg{display:none} nav.tabs .sm{display:block}
-  main{padding-block:12px calc(86px + env(safe-area-inset-bottom,0px))}
-  .card{padding:14px;border-radius:14px}
-  h1{font-size:21px}
+  nav.tabs button.on{background:transparent}nav.tabs button.on svg{background:var(--pri-soft);border-radius:99px;padding:2px 10px;box-sizing:content-box}
+  nav.tabs svg{display:block}nav.tabs .lg{display:none}nav.tabs .sm{display:block}
+  main{padding-block:12px calc(86px + env(safe-area-inset-bottom,0px))}.card{padding:14px;border-radius:14px}h1{font-size:21px}
   .qwrap{grid-template-columns:minmax(0,1fr);gap:10px}
   aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 49px);z-index:15;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:8px;border-radius:12px;scrollbar-width:none}
-  aside::-webkit-scrollbar{display:none}
-  aside .lec,.qbtn .t{display:none}
-  .qbtn{flex:none;width:auto;padding:0}
-  .qbtn .n{width:38px;height:38px;border-radius:10px;font-size:15px}
-  .qbtn.on .n{background:var(--pri);color:#fff;border-color:var(--pri)}
-  .qbtn.on{background:transparent}
-  .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 5px;font-size:12.5px}
-  .tools>.btn{width:100%}
-  .rate{width:100%}.rate button{flex:1;padding:8px 4px}
-  .pager{flex-direction:column}.pager .btn{width:100%;text-align:left}
-  .ticket,.grid2,.grid{grid-template-columns:1fr}
-  .timer{font-size:40px}
+  aside::-webkit-scrollbar{display:none}aside .lec,.qbtn .t{display:none}.qbtn{flex:none;width:auto;padding:0}
+  .qbtn .n{width:38px;height:38px;border-radius:10px;font-size:15px}.qbtn.on .n{background:var(--pri);color:#fff;border-color:var(--pri)}.qbtn.on{background:transparent}
+  .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 5px;font-size:12.5px}.tools>.btn{width:100%}.rate{width:100%}.rate button{flex:1;padding:8px 4px}
+  .pager{flex-direction:column}.pager .btn{width:100%;text-align:left}.ticket,.grid2{grid-template-columns:1fr}.timer{font-size:40px}
 }
 </style>
 </head>
@@ -181,686 +112,428 @@ nav.tabs .sm{display:none}
   <div class="bar">
     <div class="logo">Study<span>Hub</span></div>
     <div class="sub-pick">
-      <select id="subSelect" title="Выбрать предмет"></select>
+      <select id="subSelect" title="Предмет"></select>
       <button class="mini-btn" onclick="quickAddSubject()" title="Новый предмет">+</button>
     </div>
     <nav class="tabs">
-      <button data-v="qs">
-        <svg viewBox="0 0 24 24"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17a2 2 0 0 1 2-2h11.5M9 8.5h6"/></svg>
-        <span class="lg">Конспекты и карточки</span><span class="sm">Конспекты</span>
-      </button>
-      <button data-v="exam">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg>
-        <span class="lg">Пробная карточка</span><span class="sm">Билет</span>
-      </button>
-      <button data-v="draw">
-        <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>
-        <span class="lg">Схемы по памяти</span><span class="sm">Схемы</span>
-      </button>
-      <button data-v="upload">
-        <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        <span class="lg">Загрузить</span><span class="sm">Загрузить</span>
-      </button>
-      <button data-v="set">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span class="lg">Настройки</span><span class="sm">Ещё</span>
-      </button>
+      <button data-v="qs"><svg viewBox="0 0 24 24"><path d="M5 4.5h11.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17a2 2 0 0 1 2-2h11.5M9 8.5h6"/></svg><span class="lg">Конспекты и карточки</span><span class="sm">Конспекты</span></button>
+      <button data-v="exam"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span class="lg">Пробная карточка</span><span class="sm">Билет</span></button>
+      <button data-v="upload"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span class="lg">Загрузить</span><span class="sm">Загрузить</span></button>
+      <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lg">Настройки</span><span class="sm">Ещё</span></button>
     </nav>
-    <button class="theme" id="themeBtn" title="Переключить тему">◐</button>
+    <button class="theme" id="themeBtn" title="Тема">◐</button>
   </div>
 </header>
-
 <main>
-  <section class="view" id="v-qs">
-    <div class="qwrap">
-      <aside class="card" id="side"></aside>
-      <div><div class="card" id="qcard"></div></div>
-    </div>
-  </section>
+  <section class="view" id="v-qs"><div class="qwrap"><aside class="card" id="side"></aside><div><div class="card" id="qcard"></div></div></div></section>
   <section class="view" id="v-exam"><div class="exam" id="exam"></div></section>
-  <section class="view" id="v-draw"></section>
   <section class="view" id="v-upload"></section>
   <section class="view" id="v-set"></section>
 </main>
-
 <div class="modal" id="imgModal" onclick="this.classList.remove('on')"><img id="imgModalPic" src="" alt=""></div>
 
 <script>
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
 const DB_NAME = "studyhub_db_v1";
 const RATE = { bad: "Не помню", mid: "Плаваю", good: "Знаю" };
 const WEIGHT = { bad: 4, mid: 2.5, good: 1 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const genId = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
-
 const store = {
   get(k, d){ try { const v = localStorage.getItem("sh_" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v){ try { localStorage.setItem("sh_" + k, JSON.stringify(v)); } catch {} }
 };
 
-let subjects = [], allNotes = [], allCards = [];
-let curSubId = store.get("curSubId", null);
-let curNoteId = store.get("curNoteId", null);
-let noteMode = store.get("noteMode", "full"); // full | short | cards | raw
-let curView = store.get("view", "qs");
-let quiz = false, cardsScope = "note", studyIdx = 0, flipped = false, onlyUnknown = false;
-let examState = null, timerId = null;
-const openedFigs = {};
+let subjects=[], allNotes=[], allCards=[], curSubId=store.get("curSubId",null), curNoteId=store.get("curNoteId",null);
+let noteMode=store.get("noteMode","full"), curView=store.get("view","qs"), quiz=false, cardsScope="note", studyIdx=0, flipped=false, onlyUnknown=false;
+let examState=null, timerId=null;
+if (!["qs","exam","upload","set"].includes(curView)) curView = "qs";
 
-/* ---------- ТЕМА ---------- */
 const savedTheme = store.get("theme", null);
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 $("#themeBtn").onclick = () => {
   const dark = matchMedia("(prefers-color-scheme:dark)").matches;
   const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
   const nxt = cur === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = nxt;
-  store.set("theme", nxt);
+  document.documentElement.dataset.theme = nxt; store.set("theme", nxt);
 };
 
-/* ---------- INDEXED DB ---------- */
 function openDb(){
-  return new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, 1);
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open(DB_NAME,1);
     r.onupgradeneeded = e => {
       const d = e.target.result;
-      if (!d.objectStoreNames.contains("subjects")) d.createObjectStore("subjects",{keyPath:"id"});
-      if (!d.objectStoreNames.contains("notes")) d.createObjectStore("notes",{keyPath:"id"});
-      if (!d.objectStoreNames.contains("cards")) d.createObjectStore("cards",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("subjects")) d.createObjectStore("subjects",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("notes")) d.createObjectStore("notes",{keyPath:"id"});
+      if(!d.objectStoreNames.contains("cards")) d.createObjectStore("cards",{keyPath:"id"});
     };
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-async function dbAll(st){ const d = await openDb(); return new Promise((res,rej)=>{ const q = d.transaction(st,"readonly").objectStore(st).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
-async function dbPut(st, item){ const d = await openDb(); return new Promise((res,rej)=>{ const tx = d.transaction(st,"readwrite"); tx.objectStore(st).put(item); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
-async function dbDel(st, id){ const d = await openDb(); return new Promise((res,rej)=>{ const tx = d.transaction(st,"readwrite"); tx.objectStore(st).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
-
-async function loadData(){
-  subjects = await dbAll("subjects");
-  if (!subjects.length) {
-    const def = { id: genId(), name: "Общие материалы", color: "#2563eb", created_at: new Date().toISOString() };
-    await dbPut("subjects", def);
-    subjects = [def];
-  }
-  subjects.sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
-  if (!curSubId || !subjects.find(s => s.id === curSubId)) curSubId = subjects[0].id;
-  store.set("curSubId", curSubId);
-
-  allNotes = (await dbAll("notes")).sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
-  allCards = (await dbAll("cards")).sort((a,b) => (b.created_at||"").localeCompare(a.created_at||""));
-
-  const sel = $("#subSelect");
-  sel.innerHTML = subjects.map(s => `<option value="${s.id}" ${s.id===curSubId?"selected":""}>${esc(s.name)}</option>`).join("");
-  sel.onchange = async () => {
-    curSubId = sel.value; store.set("curSubId", curSubId);
-    curNoteId = null; quiz = false; examState = null;
-    renderCurrentView();
-  };
-  renderCurrentView();
-}
+async function dbAll(st){ const d=await openDb(); return new Promise((res,rej)=>{ const q=d.transaction(st,"readonly").objectStore(st).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); }); }
+async function dbPut(st,it){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).put(it); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+async function dbDel(st,id){ const d=await openDb(); return new Promise((res,rej)=>{ const tx=d.transaction(st,"readwrite"); tx.objectStore(st).delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
 
 const subNotes = () => allNotes.filter(n => n.subject_id === curSubId);
 const subCards = () => allCards.filter(c => c.subject_id === curSubId);
 const curSub = () => subjects.find(s => s.id === curSubId);
 
+async function loadData(){
+  subjects = await dbAll("subjects");
+  if (!subjects.length) {
+    const def = { id: genId(), name: "Общие материалы", color: "#2563eb", created_at: new Date().toISOString() };
+    await dbPut("subjects", def); subjects = [def];
+  }
+  subjects.sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
+  if (!curSubId || !subjects.find(s => s.id === curSubId)) curSubId = subjects[0].id;
+  store.set("curSubId", curSubId);
+  allNotes = (await dbAll("notes")).sort((a,b) => (a.created_at||"").localeCompare(b.created_at||""));
+  allCards = (await dbAll("cards")).sort((a,b) => (b.created_at||"").localeCompare(a.created_at||""));
+  const sel = $("#subSelect");
+  sel.innerHTML = subjects.map(s => `<option value="${s.id}" ${s.id===curSubId?"selected":""}>${esc(s.name)}</option>`).join("");
+  sel.onchange = () => { curSubId = sel.value; store.set("curSubId", curSubId); curNoteId = null; quiz = false; examState = null; renderCurrentView(); };
+  renderCurrentView();
+}
+
 async function quickAddSubject(){
   const name = prompt("Название нового предмета:");
   if (!name || !name.trim()) return;
   const item = { id: genId(), name: name.trim(), color: "#2563eb", created_at: new Date().toISOString() };
-  await dbPut("subjects", item);
-  curSubId = item.id; store.set("curSubId", curSubId);
-  curNoteId = null;
+  await dbPut("subjects", item); curSubId = item.id; store.set("curSubId", curSubId); curNoteId = null;
   await loadData();
 }
 
-/* ---------- МАТЕМАТИКА И MARKDOWN ---------- */
 function renderMath(el){
   if (!el || typeof renderMathInElement !== "function") return;
-  try {
-    renderMathInElement(el, {
-      delimiters: [
-        { left: "$$", right: "$$", display: true },
-        { left: "$", right: "$", display: false },
-        { left: "\\[", right: "\\]", display: true },
-        { left: "\\(", right: "\\)", display: false }
-      ],
-      throwOnError: false, strict: false
-    });
-  } catch {}
+  try { renderMathInElement(el, { delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}], throwOnError:false, strict:false }); } catch {}
 }
 
 function mdToHtml(md, images){
   const slots = [];
-  let text = String(md || "").replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, m => {
-    slots.push(m);
-    return `@@MATH_${slots.length - 1}@@`;
-  });
+  let text = String(md || "").replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, m => { slots.push(m); return `@@MATH_${slots.length-1}@@`; });
   let h = esc(text);
-
-  // Таблицы Markdown
   h = h.replace(/((?:^\|.*\|$\n?){2,})/gm, block => {
     const lines = block.trim().split("\n").map(l => l.trim());
     if (lines.length < 2 || !/^\|[\s:|-]+\|$/.test(lines[1])) return block;
-    const parseRow = l => l.slice(1, -1).split("|").map(c => c.trim());
-    const ths = parseRow(lines[0]).map(c => `<th>${c}</th>`).join("");
-    const trs = lines.slice(2).map(l => `<tr>${parseRow(l).map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
-    return `<div class="tw"><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+    const row = l => l.slice(1,-1).split("|").map(c => c.trim());
+    return `<div class="tw"><table><thead><tr>${row(lines[0]).map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${lines.slice(2).map(l=>`<tr>${row(l).map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   });
-
-  // Выделенные блоки [def], [key], [tip]
-  h = h.replace(/\[def\]([\s\S]*?)\[\/def\]/gi, (_, b) => `<div class="def">${b.trim()}</div>`);
-  h = h.replace(/\[key\]([\s\S]*?)\[\/key\]/gi, (_, b) => `<div class="key"><span>Главное</span>${b.trim()}</div>`);
-  h = h.replace(/\[tip\]([\s\S]*?)\[\/tip\]/gi, (_, b) => `<div class="tip"><span>Не путай</span>${b.trim()}</div>`);
-
-  // Встроенные схемы [[FIG_0]]
+  h = h.replace(/\[def\]([\s\S]*?)\[\/def\]/gi, (_,b)=>`<div class="def">${b.trim()}</div>`);
+  h = h.replace(/\[key\]([\s\S]*?)\[\/key\]/gi, (_,b)=>`<div class="key"><span>Главное</span>${b.trim()}</div>`);
+  h = h.replace(/\[tip\]([\s\S]*?)\[\/tip\]/gi, (_,b)=>`<div class="tip"><span>Не путай</span>${b.trim()}</div>`);
   const imgs = images || [];
-  h = h.replace(/\[\[FIG_(\d+)\]\]/g, (_, idxStr) => {
-    const im = imgs[Number(idxStr)];
-    if (!im) return "";
-    return `<figure><img src="${im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${Number(idxStr)+1}.</b> ${esc(im.name)}</figcaption></figure>`;
+  h = h.replace(/\[\[FIG_(\d+)\]\]/g, (_, idx) => {
+    const im = imgs[Number(idx)];
+    return im ? `<figure><img src="${im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${Number(idx)+1}.</b> ${esc(im.name)}</figcaption></figure>` : "";
   });
-
-  h = h.replace(/^### (.*)$/gm, "<h3>$1</h3>").replace(/^## (.*)$/gm, "<h2>$1</h2>").replace(/^# (.*)$/gm, "<h1>$1</h1>");
-  h = h.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*(.*?)\*/g, "<em>$1</em>").replace(/`(.*?)`/g, "<code>$1</code>");
-  h = h.replace(/^\s*[-*] (.*)$/gm, "<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
-  h = h.replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>");
-  return h.replace(/@@MATH_(\d+)@@/g, (_, i) => esc(slots[Number(i)]));
+  h = h.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");
+  h = h.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`(.*?)`/g,"<code>$1</code>");
+  h = h.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul>${m}</ul>`);
+  h = h.replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
+  return h.replace(/@@MATH_(\d+)@@/g, (_,i)=>esc(slots[Number(i)]));
 }
+function zoomSrc(src){ $("#imgModalPic").src = src; $("#imgModal").classList.add("on"); }
 
-function zoomSrc(src){
-  $("#imgModalPic").src = src;
-  $("#imgModal").classList.add("on");
-}
-
-/* ---------- НАВИГАЦИЯ ---------- */
 function show(v){
   curView = v; store.set("view", v);
   document.querySelectorAll(".view").forEach(e => e.classList.toggle("on", e.id === "v-" + v));
   document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  renderCurrentView();
-  scrollTo(0, 0);
+  renderCurrentView(); scrollTo(0,0);
 }
 document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
 function renderCurrentView(){
   if (curView === "qs") renderQs();
   if (curView === "exam" && !examState) renderExamStart();
-  if (curView === "draw") renderDraw();
   if (curView === "upload") renderUpload();
   if (curView === "set") renderSettings();
 }
 
-/* ---------- 1. КОНСПЕКТЫ И КАРТОЧКИ ---------- */
 function renderQs(){
-  const list = subNotes();
-  const side = $("#side"), qcard = $("#qcard");
+  const list = subNotes(), side = $("#side"), qcard = $("#qcard");
   if (!list.length) {
-    side.innerHTML = `<div class="lec">${esc(curSub()?.name || "")}</div><div class="muted" style="font-size:13px;padding:6px">Пусто</div>`;
-    qcard.innerHTML = `<div style="text-align:center;padding:24px 8px">
-      <span class="pill">${esc(curSub()?.name || "")}</span>
+    side.innerHTML = `<div class="lec">${esc(curSub()?.name)}</div><div class="muted" style="font-size:13px;padding:6px">Пусто</div>`;
+    qcard.innerHTML = `<div style="text-align:center;padding:22px 8px"><span class="pill">${esc(curSub()?.name)}</span>
       <h2 style="margin-top:10px">В этом предмете пока нет конспектов</h2>
-      <p class="muted">Загрузи PDF-учебник, презентацию PPTX, документ Word или заметки — сайт выделит главное, соберёт формулы, схемы и сделает карточки.</p>
-      <button class="btn pri" onclick="show('upload')">📤 Загрузить первый файл</button>
-    </div>`;
+      <p class="muted">Загрузи PDF, DOC/DOCX, PPT/PPTX или TXT — сайт выделит главное, соберёт формулы, вырежет схемы и сделает карточки.</p>
+      <button class="btn pri" onclick="show('upload')">📤 Загрузить первый файл</button></div>`;
     return;
   }
-
   if (!curNoteId || !list.find(n => n.id === curNoteId)) curNoteId = list[0].id;
   store.set("curNoteId", curNoteId);
-  const idx = list.findIndex(n => n.id === curNoteId);
-  const n = list[idx];
+  const idx = list.findIndex(n => n.id === curNoteId), n = list[idx];
+  side.innerHTML = `<div class="lec"><span>${esc(curSub()?.name)}</span><span>${list.length} шт.</span></div>` +
+    list.map((it, i) => `<button class="qbtn ${it.id===curNoteId?"on":""}" onclick="openNote('${it.id}')"><span class="n ${it.rate?'dot-'+it.rate:''}">${i+1}</span><span class="t">${esc(it.title)}</span></button>`).join("");
+  const act = side.querySelector(".qbtn.on");
+  if (act && getComputedStyle(side).display === "flex") side.scrollLeft = act.offsetLeft - side.clientWidth / 2 + act.offsetWidth / 2;
 
-  side.innerHTML = `<div class="lec"><span>${esc(curSub()?.name || "")}</span><span>${list.length} шт.</span></div>` +
-    list.map((item, i) => {
-      const r = item.rate ? "dot-" + item.rate : "";
-      return `<button class="qbtn ${item.id===curNoteId?"on":""}" onclick="openNote('${item.id}')">
-        <span class="n ${r}">${i+1}</span><span class="t">${esc(item.title)}</span>
-      </button>`;
-    }).join("");
-
-  const activeBtn = side.querySelector(".qbtn.on");
-  if (activeBtn && getComputedStyle(side).display === "flex") {
-    side.scrollLeft = activeBtn.offsetLeft - side.clientWidth / 2 + activeBtn.offsetWidth / 2;
-  }
-
-  const prev = list[idx - 1], next = list[idx + 1];
-  const noteCardsCount = allCards.filter(c => c.note_id === n.id).length;
-
+  const prev = list[idx-1], next = list[idx+1], ncCount = allCards.filter(c => c.note_id === n.id).length;
   let bodyHtml = "";
   if (noteMode === "full" || noteMode === "short") {
     const md = noteMode === "full" ? (n.full_md || n.summary_md || "") : (n.short_md || n.tldr || "");
     bodyHtml = mdToHtml(md, n.images);
     if (noteMode === "full" && (n.key_terms || []).length) {
-      bodyHtml += `<h3>Ключевые термины</h3><div class="terms">` +
-        n.key_terms.map(t => `<div class="term"><b>${esc(t.term)}</b><div>${esc(t.definition)}</div></div>`).join("") + `</div>`;
+      bodyHtml += `<h3>Ключевые термины</h3><div class="terms">${n.key_terms.map(t=>`<div class="term"><b>${esc(t.term)}</b><div>${esc(t.definition)}</div></div>`).join("")}</div>`;
     }
-    const imgs = n.images || [];
-    const usedInMd = new Set([...md.matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1])));
-    const unused = imgs.map((im, i) => ({ im, i })).filter(x => !usedInMd.has(x.i));
+    const imgs = n.images || [], used = new Set([...md.matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1])));
+    const unused = imgs.map((im,i)=>({im,i})).filter(x=>!used.has(x.i));
     if (noteMode === "full" && unused.length) {
-      bodyHtml += `<h3>Схемы и графики из файла</h3>` +
-        unused.map(x => `<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</figcaption></figure>`).join("");
+      bodyHtml += `<h3>Схемы и графики</h3>` + unused.map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</figcaption></figure>`).join("");
     }
-    if (n.legacy_img_warn) {
-      bodyHtml += `<div class="tip"><span>Схемы из старого Word</span>В файле были рисунки формата .wmf/.emf (браузер не может их показать). Пересохрани документ в PDF и загрузи — тогда отобразятся все схемы.</div>`;
-    }
-  } else if (noteMode === "raw") {
-    bodyHtml = `<div class="raw">${esc(n.raw_text)}</div>`;
-  } else if (noteMode === "cards") {
-    bodyHtml = buildCardsHtml(n);
-  }
+    if (n.legacy_img_warn) bodyHtml += `<div class="tip"><span>Схемы из старого Word</span>Часть схем в .docx была в формате .wmf/.emf. Пересохрани документ в PDF и загрузи — схемы вырежутся автоматически.</div>`;
+  } else if (noteMode === "raw") bodyHtml = `<div class="raw">${esc(n.raw_text)}</div>`;
+  else bodyHtml = buildCardsHtml(n);
 
   qcard.innerHTML = `
     <div class="qhead">
-      <div>
-        <span class="pill">Конспект ${idx+1} из ${list.length} · ${esc(n.filename)}</span>
-        <h1 style="margin-top:8px">${esc(n.title)}</h1>
-      </div>
+      <div><span class="pill">Конспект ${idx+1} из ${list.length} · ${esc(n.filename)}</span><h1 style="margin-top:8px">${esc(n.title)}</h1></div>
       <div class="seg">
         <button class="${noteMode==='full'?'on':''}" onclick="setMode('full')">Полный ответ</button>
         <button class="${noteMode==='short'?'on':''}" onclick="setMode('short')">Для карточки</button>
-        <button class="${noteMode==='cards'?'on':''}" onclick="setMode('cards')">Карточки (${noteCardsCount})</button>
+        <button class="${noteMode==='cards'?'on':''}" onclick="setMode('cards')">Карточки (${ncCount})</button>
         <button class="${noteMode==='raw'?'on':''}" onclick="setMode('raw')">Текст</button>
       </div>
     </div>
     <div class="tools">
-      ${(noteMode==="full"||noteMode==="short") ? `<button class="btn ${quiz?'pri':''}" onclick="quiz=!quiz;renderQs();">${quiz?'Показать ответ':'✍ Проверь себя'}</button>` : ""}
-      <div class="rate">
-        ${Object.entries(RATE).map(([k, t]) => `<button class="${k} ${n.rate===k?'on':''}" onclick="rateNote('${n.id}','${k}')">${t}</button>`).join("")}
-      </div>
+      ${(noteMode==="full"||noteMode==="short")?`<button class="btn ${quiz?'pri':''}" onclick="quiz=!quiz;renderQs();">${quiz?'Показать ответ':'✍ Проверь себя'}</button>`:""}
+      <div class="rate">${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateNote('${n.id}','${k}')">${t}</button>`).join("")}</div>
       <button class="btn bad" style="margin-left:auto" onclick="deleteNote('${n.id}')">Удалить</button>
     </div>
-    <div class="content ${(quiz && (noteMode==='full'||noteMode==='short')) ? 'quiz' : ''}">
-      <div class="veil"><div class="card">
-        <b>Напиши ответ по памяти</b>
-        <p class="muted">Возьми лист и распиши «${esc(n.title)}» с формулами и схемами. Потом открой и сверь.</p>
-        <button class="btn pri" onclick="quiz=false;renderQs();">Показать ответ</button>
-      </div></div>
+    <div class="content ${(quiz && (noteMode==='full'||noteMode==='short'))?'quiz':''}">
+      <div class="veil"><div class="card"><b>Напиши ответ по памяти</b><p class="muted">Распиши «${esc(n.title)}» на листе с формулами и схемами, потом открой и сверь.</p><button class="btn pri" onclick="quiz=false;renderQs();">Показать ответ</button></div></div>
       <div class="body">${bodyHtml}</div>
     </div>
-    <div class="pager">
-      ${prev ? `<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>` : `<span></span>`}
-      ${next ? `<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>` : `<span></span>`}
-    </div>`;
-
+    <div class="pager">${prev?`<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>`:`<span></span>`}${next?`<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>`:`<span></span>`}</div>`;
   renderMath(qcard);
 }
 
 function buildCardsHtml(note){
-  const basePool = cardsScope === "all" ? subCards() : allCards.filter(c => c.note_id === note.id);
-  const pool = onlyUnknown ? basePool.filter(c => !c.known) : basePool;
-  let cardStage = `<p class="muted" style="text-align:center;margin:16px 0">Нет карточек по выбранному фильтру.</p>`;
+  const base = cardsScope === "all" ? subCards() : allCards.filter(c => c.note_id === note.id);
+  const pool = onlyUnknown ? base.filter(c => !c.known) : base;
+  let stage = `<p class="muted" style="text-align:center;margin:16px 0">Нет карточек по фильтру.</p>`;
   if (pool.length) {
     if (studyIdx >= pool.length) studyIdx = 0;
     const c = pool[studyIdx];
-    cardStage = `
-      <div class="f-stage">
-        <div class="f-card" onclick="flipped=!flipped;renderQs();">
-          <div class="f-lbl">${flipped?'Ответ':'Вопрос'} · ${studyIdx+1} из ${pool.length} (нажми, чтобы перевернуть)</div>
-          <div class="f-txt">${esc(flipped ? c.answer : c.question)}</div>
-        </div>
-        <div class="f-ctrl">
-          <button class="btn" onclick="studyIdx=(studyIdx-1+${pool.length})%${pool.length};flipped=false;renderQs();">← Назад</button>
-          <button class="btn ${c.known?'':'ok'}" onclick="toggleCardKnown('${c.id}')">${c.known?'↺ Повторить':'✓ Знаю'}</button>
-          <button class="btn" onclick="studyIdx=(studyIdx+1)%${pool.length};flipped=false;renderQs();">Вперёд →</button>
-        </div>
-      </div>`;
+    stage = `<div class="f-stage"><div class="f-card" onclick="flipped=!flipped;renderQs();"><div class="f-lbl">${flipped?'Ответ':'Вопрос'} · ${studyIdx+1} из ${pool.length} (нажми)</div><div class="f-txt">${esc(flipped?c.answer:c.question)}</div></div>
+      <div class="f-ctrl"><button class="btn" onclick="studyIdx=(studyIdx-1+${pool.length})%${pool.length};flipped=false;renderQs();">← Назад</button>
+      <button class="btn ${c.known?'':'ok'}" onclick="toggleCardKnown('${c.id}')">${c.known?'↺ Повторить':'✓ Знаю'}</button>
+      <button class="btn" onclick="studyIdx=(studyIdx+1)%${pool.length};flipped=false;renderQs();">Вперёд →</button></div></div>`;
   }
-  const rows = basePool.map(c => `
-    <div class="c-row">
-      <div><b>${c.known?'✅ ':''}${esc(c.question)}</b><div class="muted" style="font-size:14px">${esc(c.answer)}</div></div>
-      <button class="btn bad" style="padding:4px 9px;font-size:12px" onclick="delCard('${c.id}')">✕</button>
-    </div>`).join("");
-
-  return `
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
-      <div class="seg">
-        <button class="${cardsScope==='note'?'on':''}" onclick="cardsScope='note';studyIdx=0;flipped=false;renderQs();">Этот конспект</button>
-        <button class="${cardsScope==='all'?'on':''}" onclick="cardsScope='all';studyIdx=0;flipped=false;renderQs();">Весь предмет</button>
-      </div>
-      <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer">
-        <input type="checkbox" style="width:auto" ${onlyUnknown?'checked':''} onchange="onlyUnknown=this.checked;studyIdx=0;renderQs();"> Только невыученные
-      </label>
-      <button class="btn pri" id="moreCardsBtn" onclick="moreCards('${note.id}')">+ Ещё 6 карточек (ИИ)</button>
+  return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
+      <div class="seg"><button class="${cardsScope==='note'?'on':''}" onclick="cardsScope='note';studyIdx=0;flipped=false;renderQs();">Этот конспект</button><button class="${cardsScope==='all'?'on':''}" onclick="cardsScope='all';studyIdx=0;flipped=false;renderQs();">Весь предмет</button></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" style="width:auto" ${onlyUnknown?'checked':''} onchange="onlyUnknown=this.checked;studyIdx=0;renderQs();"> Только невыученные</label>
+      <button class="btn pri" id="moreCardsBtn" onclick="moreCards('${note.id}')">+ Ещё 6 (ИИ)</button>
+    </div>${stage}
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+      <div class="grid2"><input id="manQ" placeholder="Свой вопрос ($...$)"><input id="manA" placeholder="Ответ"></div>
+      <button class="btn" onclick="addManualCard('${note.id}')">+ Добавить карточку</button>
     </div>
-    ${cardStage}
-    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
-      <div style="font-weight:700;margin-bottom:8px">Добавить свою карточку</div>
-      <div class="grid2">
-        <input id="manQ" placeholder="Вопрос или формула ($...$)...">
-        <input id="manA" placeholder="Ответ...">
-      </div>
-      <button class="btn" onclick="addManualCard('${note.id}')">+ Сохранить карточку</button>
-    </div>
-    <div style="margin-top:16px">
-      <div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">Список карточек (${basePool.length})</div>
-      ${rows || `<div class="muted">Пока пусто</div>`}
+    <div style="margin-top:14px"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">Список (${base.length})</div>
+      ${base.map(c=>`<div class="c-row"><div><b>${c.known?'✅ ':''}${esc(c.question)}</b><div class="muted" style="font-size:14px">${esc(c.answer)}</div></div><button class="btn bad" style="padding:4px 9px;font-size:12px" onclick="delCard('${c.id}')">✕</button></div>`).join("") || `<div class="muted">Пусто</div>`}
     </div>`;
 }
 
-function openNote(id){ curNoteId = id; quiz = false; studyIdx = 0; flipped = false; renderQs(); scrollTo(0,0); }
-function setMode(m){ noteMode = m; store.set("noteMode", m); quiz = false; renderQs(); }
-async function rateNote(id, r){
-  const n = allNotes.find(x => x.id === id);
-  if (!n) return;
-  n.rate = n.rate === r ? "" : r;
-  await dbPut("notes", n);
-  renderQs();
-}
-async function deleteNote(id){
-  if (!confirm("Удалить конспект и связанные карточки?")) return;
-  await dbDel("notes", id);
-  for (const c of allCards.filter(x => x.note_id === id)) await dbDel("cards", c.id);
-  curNoteId = null;
-  await loadData();
-}
-async function toggleCardKnown(id){
-  const c = allCards.find(x => x.id === id);
-  if (!c) return;
-  c.known = !c.known;
-  await dbPut("cards", c);
-  flipped = false;
-  renderQs();
-}
-async function addManualCard(noteId){
-  const q = $("#manQ").value.trim(), a = $("#manA").value.trim();
-  if (!q || !a) return alert("Заполни и вопрос, и ответ!");
-  await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: noteId, question: q, answer: a, known: false, created_at: new Date().toISOString() });
-  await loadData();
-}
-async function delCard(id){ await dbDel("cards", id); await loadData(); }
+function openNote(id){ curNoteId=id; quiz=false; studyIdx=0; flipped=false; renderQs(); scrollTo(0,0); }
+function setMode(m){ noteMode=m; store.set("noteMode",m); quiz=false; renderQs(); }
+async function rateNote(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=n.rate===r?"":r; await dbPut("notes",n); renderQs(); } }
+async function deleteNote(id){ if(!confirm("Удалить конспект и его карточки?"))return; await dbDel("notes",id); for(const c of allCards.filter(x=>x.note_id===id)) await dbDel("cards",c.id); curNoteId=null; await loadData(); }
+async function toggleCardKnown(id){ const c=allCards.find(x=>x.id===id); if(c){ c.known=!c.known; await dbPut("cards",c); flipped=false; renderQs(); } }
+async function addManualCard(noteId){ const q=$("#manQ").value.trim(),a=$("#manA").value.trim(); if(!q||!a)return alert("Заполни вопрос и ответ!"); await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:q,answer:a,known:false,created_at:new Date().toISOString()}); await loadData(); }
+async function delCard(id){ await dbDel("cards",id); await loadData(); }
 
-/* ---------- СВАЙПЫ И КЛАВИШИ ---------- */
 (() => {
-  let x0 = null, y0 = 0;
-  const qc = $("#qcard");
-  qc.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || e.target.closest(".tw,.katex-display,table,.seg,.rate,.f-card,img,input")) { x0 = null; return; }
-    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
-  }, { passive: true });
-  qc.addEventListener("touchend", e => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    x0 = null;
-    if (Math.abs(dx) < 80 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-    const list = subNotes(), i = list.findIndex(n => n.id === curNoteId);
-    const to = list[dx < 0 ? i + 1 : i - 1];
+  let x0=null, y0=0;
+  $("#qcard").addEventListener("touchstart", e => {
+    if (e.touches.length!==1 || e.target.closest(".tw,.katex-display,table,.seg,.rate,.f-card,img,input")) { x0=null; return; }
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+  },{passive:true});
+  $("#qcard").addEventListener("touchend", e => {
+    if (x0===null) return;
+    const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
+    if (Math.abs(dx)<80 || Math.abs(dy)>Math.abs(dx)*0.6) return;
+    const list=subNotes(), i=list.findIndex(n=>n.id===curNoteId), to=list[dx<0?i+1:i-1];
     if (to) openNote(to.id);
-  }, { passive: true });
+  },{passive:true});
 })();
 
-/* ---------- 2. ПРОБНАЯ КАРТОЧКА (БИЛЕТ) ---------- */
 function pickWeighted(pool){
-  const copy = [...pool], out = [];
-  const need = Math.min(2, copy.length);
+  const copy=[...pool], out=[], need=Math.min(2,copy.length);
   while (out.length < need) {
-    const w = copy.map(n => WEIGHT[n.rate] || 2.5);
-    let r = Math.random() * w.reduce((a,b) => a + b, 0), k = 0;
-    while ((r -= w[k]) > 0 && k < copy.length - 1) k++;
-    out.push(copy[k]);
-    copy.splice(k, 1);
+    const w=copy.map(n=>WEIGHT[n.rate]||2.5);
+    let r=Math.random()*w.reduce((a,b)=>a+b,0), k=0;
+    while((r-=w[k])>0 && k<copy.length-1) k++;
+    out.push(copy[k]); copy.splice(k,1);
   }
   return out;
 }
-
 function renderExamStart(){
-  clearInterval(timerId); examState = null;
-  const list = subNotes();
-  if (!list.length) {
-    $("#exam").innerHTML = `<div class="card" style="text-align:center"><h2>Нет конспектов</h2><p class="muted">Сначала загрузи материалы по предмету «${esc(curSub()?.name)}».</p><button class="btn pri" onclick="show('upload')">📤 Загрузить</button></div>`;
-    return;
-  }
-  $("#exam").innerHTML = `<div class="card" style="text-align:center">
-    <span class="pill">Как на контрольной · ${esc(curSub()?.name)}</span>
-    <h1 style="margin-top:8px">Пробная карточка</h1>
-    <p class="muted">Вытяни ${Math.min(2,list.length)} темы, возьми лист и ручку, распиши ответы со схемами и формулами за время. Вопросы со статусом «Не помню» и «Плаваю» выпадают чаще.</p>
-    <div class="opts"><span>Время:</span>
-      <label><input type="radio" name="tm" value="20"> 20 мин</label>
-      <label><input type="radio" name="tm" value="30" checked> 30 мин</label>
-      <label><input type="radio" name="tm" value="40"> 40 мин</label>
-    </div>
-    <button class="btn pri" style="font-size:17px;padding:10px 22px" onclick="startExam()">Вытянуть карточку</button>
-  </div>`;
+  clearInterval(timerId); examState=null;
+  const list=subNotes();
+  if (!list.length) { $("#exam").innerHTML=`<div class="card" style="text-align:center"><h2>Нет конспектов</h2><button class="btn pri" onclick="show('upload')">📤 Загрузить</button></div>`; return; }
+  $("#exam").innerHTML=`<div class="card" style="text-align:center"><span class="pill">Как на контрольной · ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Пробная карточка</h1>
+    <p class="muted">Вытяни ${Math.min(2,list.length)} темы и распиши ответы по памяти. Слабые темы выпадают чаще.</p>
+    <div class="opts"><span>Время:</span><label><input type="radio" name="tm" value="20"> 20 мин</label><label><input type="radio" name="tm" value="30" checked> 30 мин</label><label><input type="radio" name="tm" value="40"> 40 мин</label></div>
+    <button class="btn pri" style="font-size:17px;padding:10px 22px" onclick="startExam()">Вытянуть карточку</button></div>`;
 }
-
-function startExam(){
-  const mins = Number(document.querySelector("input[name=tm]:checked").value || 30);
-  examState = { picked: pickWeighted(subNotes()), end: Date.now() + mins * 60000, shown: false };
-  renderExam();
-}
-
+function startExam(){ const mins=Number(document.querySelector("input[name=tm]:checked").value||30); examState={picked:pickWeighted(subNotes()),end:Date.now()+mins*60000,shown:false}; renderExam(); }
 function renderExam(){
-  const e = examState, list = subNotes();
-  $("#exam").innerHTML = `
-    <div class="card">
-      <div class="timer" id="timer"></div>
-      <div class="ticket">${e.picked.map(n => {
-        const num = list.findIndex(x => x.id === n.id) + 1;
-        return `<div class="card"><div class="num">ТЕМА ${num} · ${esc(n.filename)}</div><div class="tt">${esc(n.title)}</div></div>`;
-      }).join("")}</div>
-      <div class="opts">
-        <button class="btn pri" onclick="examState.shown=true;clearInterval(timerId);renderExam();">${e.shown?'Ответы открыты':'Я написал — показать ответы'}</button>
-        <button class="btn" onclick="renderExamStart()">Новая карточка</button>
-      </div>
-    </div>
-    <div id="examAns"></div>`;
-
-  const tEl = $("#timer");
-  const upd = () => {
-    const s = Math.round((e.end - Date.now()) / 1000), a = Math.abs(s);
-    tEl.textContent = (s < 0 ? "−" : "") + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0");
-    tEl.classList.toggle("over", s < 0);
-  };
-  clearInterval(timerId); upd();
-  if (!e.shown) timerId = setInterval(upd, 1000);
-
+  const e=examState, list=subNotes();
+  $("#exam").innerHTML=`<div class="card"><div class="timer" id="timer"></div>
+    <div class="ticket">${e.picked.map(n=>`<div class="card"><div class="num">ТЕМА ${list.findIndex(x=>x.id===n.id)+1}</div><div class="tt">${esc(n.title)}</div></div>`).join("")}</div>
+    <div class="opts"><button class="btn pri" onclick="examState.shown=true;clearInterval(timerId);renderExam();">${e.shown?'Ответы открыты':'Я написал — показать ответы'}</button><button class="btn" onclick="renderExamStart()">Новая карточка</button></div></div><div id="examAns"></div>`;
+  const tEl=$("#timer"), upd=()=>{ const s=Math.round((e.end-Date.now())/1000), a=Math.abs(s); tEl.textContent=(s<0?"−":"")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0"); tEl.classList.toggle("over",s<0); };
+  clearInterval(timerId); upd(); if(!e.shown) timerId=setInterval(upd,1000);
   if (e.shown) {
-    $("#examAns").innerHTML = e.picked.map(n => {
-      const md = n.short_md || n.tldr || "";
-      return `<div class="card">
-        <span class="pill">Ответ для карточки</span>
-        <h2 style="margin-top:8px">${esc(n.title)}</h2>
-        <div class="rate" style="margin:6px 0 10px">
-          <span class="muted" style="font-size:14px">Как написал?</span>
-          ${Object.entries(RATE).map(([k,t]) => `<button class="${k} ${n.rate===k?'on':''}" onclick="rateExam('${n.id}','${k}')">${t}</button>`).join("")}
-        </div>
-        <div class="body">${mdToHtml(md, n.images)}</div>
-        <p style="margin-bottom:0"><button class="btn" onclick="curNoteId='${n.id}';noteMode='full';show('qs');">Открыть полный ответ</button></p>
-      </div>`;
-    }).join("");
+    $("#examAns").innerHTML=e.picked.map(n=>`<div class="card"><span class="pill">Для карточки</span><h2 style="margin-top:8px">${esc(n.title)}</h2>
+      <div class="rate" style="margin:6px 0 10px"><span class="muted" style="font-size:14px">Как написал?</span>${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateExam('${n.id}','${k}')">${t}</button>`).join("")}</div>
+      <div class="body">${mdToHtml(n.short_md||n.tldr||"",n.images)}</div>
+      <p style="margin-bottom:0"><button class="btn" onclick="curNoteId='${n.id}';noteMode='full';show('qs');">Открыть полный ответ</button></p></div>`).join("");
     renderMath($("#examAns"));
   }
 }
-async function rateExam(id, r){
-  const n = allNotes.find(x => x.id === id);
-  if (n) { n.rate = r; await dbPut("notes", n); }
-  renderExam();
-}
+async function rateExam(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=r; await dbPut("notes",n); } renderExam(); }
 
-/* ---------- 3. СХЕМЫ ПО ПАМЯТИ ---------- */
-function renderDraw(){
-  const drills = store.get("drills", {});
-  const items = [];
-  subNotes().forEach((n, ni) => {
-    (n.images || []).forEach((im, ii) => {
-      items.push({ key: `${n.id}_${ii}`, noteId: n.id, qNum: ni + 1, title: n.title, im });
-    });
-  });
-  if (!items.length) {
-    $("#v-draw").innerHTML = `<div class="card" style="text-align:center"><h2>Схем пока нет</h2><p class="muted">Когда загрузишь DOCX, PPTX или PDF со схемами и графиками, они появятся здесь для тренировки по памяти.</p></div>`;
-    return;
-  }
-  const okCnt = items.filter(x => drills[x.key] === "ok").length;
-  $("#v-draw").innerHTML = `
-    <div class="card"><span class="pill">Тренировка · ${esc(curSub()?.name)}</span>
-      <h1 style="margin-top:8px">Схемы и графики по памяти</h1>
-      <p class="muted" style="margin-bottom:0">Вспомни тему, нарисуй схему на бумаге, затем открой и сверь. Верно: ${okCnt} из ${items.length}.</p>
-    </div>
-    <div class="grid">${items.map(d => {
-      const st = drills[d.key] || "";
-      const isOpen = !!openedFigs[d.key];
-      return `<div class="card drill ${st}">
-        <span class="pill">Конспект ${d.qNum}</span>
-        <h4 style="margin-top:6px">${esc(d.title)} · ${esc(d.im.name)}</h4>
-        ${isOpen ? `<img src="${d.im.dataUrl}" onclick="zoomSrc(this.src)" alt="">` : `<div class="ph">Нарисуй на бумаге,<br>потом нажми «Показать»</div>`}
-        <div class="row">
-          ${isOpen
-            ? `<button class="btn" onclick="setDrill('${d.key}','ok')">✓ Верно</button><button class="btn" onclick="setDrill('${d.key}','no')">✗ Ошибся</button>`
-            : `<button class="btn pri" onclick="openedFigs['${d.key}']=true;renderDraw();">Показать</button>`}
-          <button class="btn" onclick="curNoteId='${d.noteId}';noteMode='full';show('qs');">К конспекту</button>
-        </div>
-      </div>`;
-    }).join("")}</div>`;
-}
-function setDrill(key, val){
-  const drills = store.get("drills", {});
-  drills[key] = val;
-  store.set("drills", drills);
-  openedFigs[key] = false;
-  renderDraw();
-}
-
-/* ---------- 4. ЗАГРУЗКА И ПАРСИНГ (PDF, DOCX+OMML, PPTX, TXT/MD) ---------- */
 function renderUpload(){
-  $("#v-upload").innerHTML = `<div class="card" style="max-width:720px;margin:0 auto">
-    <span class="pill">Предмет: ${esc(curSub()?.name)}</span>
-    <h1 style="margin-top:8px">Загрузить учебный материал</h1>
-    <p class="muted">Поддерживаются: <b>PDF</b> (включая сканы), <b>DOCX</b> (вместе со схемами и формулами Word), <b>PPTX</b>, <b>TXT / MD</b>.</p>
-    <div class="drop"><input type="file" id="fileInput" accept=".pdf,.pptx,.docx,.txt,.md"></div>
+  $("#v-upload").innerHTML=`<div class="card" style="max-width:720px;margin:0 auto">
+    <span class="pill">Предмет: ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить материал</h1>
+    <p class="muted">Форматы: <b>PDF</b> (с вырезкой схем), <b>DOC / DOCX</b>, <b>PPT / PPTX</b>, <b>ODT / ODP</b>, <b>TXT / MD</b>.</p>
+    <div class="drop"><input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md"></div>
     <div class="grid2">
-      <div><label class="muted" style="font-size:12px">Подробность конспекта</label>
-        <select id="detailLevel">
-          <option value="short">Краткая шпаргалка</option>
-          <option value="standard" selected>Стандартный конспект</option>
-          <option value="detailed">Подробный разбор</option>
-        </select>
-      </div>
-      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label>
-        <select id="modelChoice">
-          <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая, высокий лимит)</option>
-          <option value="gemini-3.8-flash">Gemini 3.8 Flash (умнее, ~20/день)</option>
-        </select>
-      </div>
+      <div><label class="muted" style="font-size:12px">Подробность</label><select id="detailLevel"><option value="short">Краткая шпаргалка</option><option value="standard" selected>Стандартный конспект</option><option value="detailed">Подробный разбор</option></select></div>
+      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (точнее режет схемы)</option></select></div>
     </div>
     <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="processFile()">✨ Прочитать файл, схемы и сделать конспект + карточки</button>
     <div id="upMsg" class="def hidden" style="margin-top:12px"></div>
   </div>`;
 }
 
-function ommlChild(p, name){ const ch = Array.from(p.children||[]).find(c=>c.localName===name); return ch ? ommlToLatex(ch) : ""; }
+function ommlChild(p,name){ const ch=Array.from(p.children||[]).find(c=>c.localName===name); return ch?ommlToLatex(ch):""; }
 function ommlToLatex(n){
-  if (!n) return "";
-  const ln = n.localName;
-  if (ln === "t") return n.textContent || "";
-  if (ln === "f") return `\\frac{${ommlChild(n,"num")}}{${ommlChild(n,"den")}}`;
-  if (ln === "sSup") return `${ommlChild(n,"e")}^{${ommlChild(n,"sup")}}`;
-  if (ln === "sSub") return `${ommlChild(n,"e")}_{${ommlChild(n,"sub")}}`;
-  if (ln === "sSubSup") return `${ommlChild(n,"e")}_{${ommlChild(n,"sub")}}^{${ommlChild(n,"sup")}}`;
-  if (ln === "rad") return `\\sqrt{${ommlChild(n,"e")}}`;
-  if (ln === "d") return `(${ommlChild(n,"e")})`;
-  if (ln === "nary") return `\\sum_{${ommlChild(n,"sub")}}^{${ommlChild(n,"sup")}} ${ommlChild(n,"e")}`;
+  if(!n)return""; const ln=n.localName;
+  if(ln==="t")return n.textContent||"";
+  if(ln==="f")return `\\frac{${ommlChild(n,"num")}}{${ommlChild(n,"den")}}`;
+  if(ln==="sSup")return `${ommlChild(n,"e")}^{${ommlChild(n,"sup")}}`;
+  if(ln==="sSub")return `${ommlChild(n,"e")}_{${ommlChild(n,"sub")}}`;
+  if(ln==="sSubSup")return `${ommlChild(n,"e")}_{${ommlChild(n,"sub")}}^{${ommlChild(n,"sup")}}`;
+  if(ln==="rad")return `\\sqrt{${ommlChild(n,"e")}}`;
+  if(ln==="d")return `(${ommlChild(n,"e")})`;
+  if(ln==="nary")return `\\sum_{${ommlChild(n,"sub")}}^{${ommlChild(n,"sup")}} ${ommlChild(n,"e")}`;
   return Array.from(n.children||[]).map(ommlToLatex).join("");
 }
-function walkDocxNode(n){
-  const ln = n.localName;
-  if (ln === "t" && n.namespaceURI?.includes("wordprocessingml")) return n.textContent || "";
-  if (ln === "oMath" || ln === "oMathPara") return ` $${ommlToLatex(n).trim()}$ `;
-  if (ln === "br" || ln === "cr") return "\n";
-  if (ln === "tab") return " ";
-  return Array.from(n.children||[]).map(walkDocxNode).join("");
+function walkDocx(n){
+  const ln=n.localName;
+  if(ln==="t"&&n.namespaceURI?.includes("wordprocessingml"))return n.textContent||"";
+  if(ln==="oMath"||ln==="oMathPara")return ` $${ommlToLatex(n).trim()}$ `;
+  if(ln==="br"||ln==="cr")return "\n";
+  if(ln==="tab")return " ";
+  return Array.from(n.children||[]).map(walkDocx).join("");
 }
-
-const IMG_MIME = { png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", gif:"image/gif", webp:"image/webp", svg:"image/svg+xml" };
-async function extractZipImages(zip, prefix){
-  const images = []; let legacyWarn = false;
-  for (const p of Object.keys(zip.files).filter(x => x.startsWith(prefix) && !zip.files[x].dir).sort()) {
-    const ext = p.toLowerCase().split(".").pop();
-    if (ext === "wmf" || ext === "emf") { legacyWarn = true; continue; }
-    const mime = IMG_MIME[ext];
-    if (!mime || images.length >= 16) continue;
-    const b64 = await zip.files[p].async("base64");
-    images.push({ name: p.split("/").pop(), mimeType: mime, dataUrl: `data:${mime};base64,${b64}`, base64: b64 });
+const IMG_MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
+async function extractZipImgs(zip,prefix){
+  const images=[]; let legacyWarn=false;
+  for(const p of Object.keys(zip.files).filter(x=>x.startsWith(prefix)&&!zip.files[x].dir).sort()){
+    const ext=p.toLowerCase().split(".").pop();
+    if(ext==="wmf"||ext==="emf"){legacyWarn=true;continue;}
+    const mime=IMG_MIME[ext]; if(!mime||images.length>=16)continue;
+    const b64=await zip.files[p].async("base64");
+    images.push({name:p.split("/").pop(),mimeType:mime,dataUrl:`data:${mime};base64,${b64}`,base64:b64});
   }
-  return { images, legacyWarn };
+  return {images,legacyWarn};
 }
-function bufToBase64(buf){
-  const bytes = new Uint8Array(buf); let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
+function bufToB64(buf){ const b=new Uint8Array(buf); let s=""; for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000)); return btoa(s); }
+
+const OFFICE_MIMES = {
+  doc: "application/msword",
+  ppt: "application/vnd.ms-powerpoint",
+  odt: "application/vnd.oasis.opendocument.text",
+  odp: "application/vnd.oasis.opendocument.presentation"
+};
 
 async function extractFileContent(file){
-  const ext = file.name.toLowerCase().split(".").pop();
-  const buf = await file.arrayBuffer();
+  const ext = file.name.toLowerCase().split(".").pop(), buf = await file.arrayBuffer();
+  if (OFFICE_MIMES[ext]) {
+    if (buf.byteLength > 14 * 1024 * 1024) throw new Error("Файл >14 МБ: пересохрани его в .docx или .pdf");
+    return { text: "", images: [], pageCanvases: [], directMime: OFFICE_MIMES[ext], directBuf: buf };
+  }
   if (ext === "pdf") {
     const pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
-    let pages = [], images = [];
+    let pages = [], pageCanvases = [];
     for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const tc = await page.getTextContent();
-      const txt = tc.items.map(it => it.str).join(" ").trim();
+      const page = await pdf.getPage(i), tc = await page.getTextContent();
+      let lastY = null, lines = [], line = "";
+      for (const it of tc.items) {
+        const y = it.transform ? it.transform[5] : 0;
+        if (lastY !== null && Math.abs(y - lastY) > 4) { lines.push(line.trim()); line = ""; }
+        line += it.str + " "; lastY = y;
+      }
+      if (line.trim()) lines.push(line.trim());
+      const txt = lines.filter(Boolean).join("\n");
       if (txt) pages.push(`--- Страница ${i} ---\n${txt}`);
-      if (images.length < 10) {
+      if (pageCanvases.length < 6) {
         try {
           const ops = await page.getOperatorList();
-          if (ops.fnArray.some(fn => fn === pdfjsLib.OPS.paintImageXObject || fn === pdfjsLib.OPS.paintInlineImageXObject)) {
-            const vp = page.getViewport({ scale: 1.25 });
+          const hasRaster = ops.fnArray.some(f => f === pdfjsLib.OPS.paintImageXObject || f === pdfjsLib.OPS.paintInlineImageXObject);
+          const pathCount = ops.fnArray.filter(f => f === pdfjsLib.OPS.constructPath).length;
+          if (hasRaster || pathCount > 15 || !txt) {
+            const vp = page.getViewport({ scale: 1.5 });
             const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-            const dataUrl = c.toDataURL("image/jpeg", 0.8);
-            images.push({ name: `Стр. ${i}`, mimeType: "image/jpeg", dataUrl, base64: dataUrl.split(",")[1] });
+            const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            const dUrl = c.toDataURL("image/jpeg", 0.85);
+            pageCanvases.push({ pageNum: i, canvas: c, base64: dUrl.split(",")[1], mimeType: "image/jpeg" });
           }
         } catch {}
       }
     }
-    return { text: pages.join("\n\n"), images, legacyWarn: false, pdfBuf: buf };
+    return { text: pages.join("\n\n"), images: [], pageCanvases, pdfBuf: buf };
   }
   if (ext === "docx") {
-    const zip = await JSZip.loadAsync(buf);
-    const { images, legacyWarn } = await extractZipImages(zip, "word/media/");
+    const zip = await JSZip.loadAsync(buf), {images,legacyWarn} = await extractZipImgs(zip,"word/media/");
     let text = "";
     try {
       const xml = await zip.files["word/document.xml"]?.async("string");
-      if (xml) {
-        const dom = new DOMParser().parseFromString(xml, "application/xml");
-        text = Array.from(dom.getElementsByTagNameNS("*","p")).map(p => walkDocxNode(p).trim()).filter(Boolean).join("\n\n");
-      }
+      if (xml) text = Array.from(new DOMParser().parseFromString(xml,"application/xml").getElementsByTagNameNS("*","p")).map(p=>walkDocx(p).trim()).filter(Boolean).join("\n\n");
     } catch {}
     if (!text.trim()) text = (await mammoth.extractRawText({ arrayBuffer: buf })).value || "";
-    return { text, images, legacyWarn };
+    return { text, images, legacyWarn, pageCanvases: [] };
   }
   if (ext === "pptx") {
-    const zip = await JSZip.loadAsync(buf);
-    const { images, legacyWarn } = await extractZipImages(zip, "ppt/media/");
-    const sp = Object.keys(zip.files).filter(p => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
-      .sort((a,b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+    const zip = await JSZip.loadAsync(buf), {images,legacyWarn} = await extractZipImgs(zip,"ppt/media/");
+    const sp = Object.keys(zip.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/i.test(p)).sort((a,b)=>Number(a.match(/\d+/)[0])-Number(b.match(/\d+/)[0]));
     const dp = new DOMParser(); let slides = [];
-    for (let i = 0; i < sp.length; i++) {
-      const doc = dp.parseFromString(await zip.files[sp[i]].async("string"), "application/xml");
-      const lines = Array.from(doc.getElementsByTagNameNS("*","t")).map(n => n.textContent.trim()).filter(Boolean);
+    for (let i=0;i<sp.length;i++) {
+      const lines = Array.from(dp.parseFromString(await zip.files[sp[i]].async("string"),"application/xml").getElementsByTagNameNS("*","t")).map(n=>n.textContent.trim()).filter(Boolean);
       if (lines.length) slides.push(`--- Слайд ${i+1} ---\n${lines.join("\n")}`);
     }
-    return { text: slides.join("\n\n"), images, legacyWarn };
+    return { text: slides.join("\n\n"), images, legacyWarn, pageCanvases: [] };
   }
   if (ext === "txt" || ext === "md") {
-    try { return { text: new TextDecoder("utf-8",{fatal:true}).decode(buf), images:[], legacyWarn:false }; }
-    catch { return { text: new TextDecoder("windows-1251").decode(buf), images:[], legacyWarn:false }; }
+    try { return { text: new TextDecoder("utf-8",{fatal:true}).decode(buf), images:[], pageCanvases:[] }; }
+    catch { return { text: new TextDecoder("windows-1251").decode(buf), images:[], pageCanvases:[] }; }
   }
   throw new Error("Формат не поддерживается");
+}
+
+function cropBoxFromCanvas(src, box){
+  if (!src || !Array.isArray(box) || box.length !== 4) return null;
+  const [ymin, xmin, ymax, xmax] = box;
+  const W = src.width, H = src.height;
+  const x1 = Math.max(0, ((xmin - 12) / 1000) * W), y1 = Math.max(0, ((ymin - 12) / 1000) * H);
+  const x2 = Math.min(W, ((xmax + 12) / 1000) * W), y2 = Math.min(H, ((ymax + 12) / 1000) * H);
+  const cw = Math.round(x2 - x1), ch = Math.round(y2 - y1);
+  if (cw < 30 || ch < 30) return null;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,cw,ch);
+  ctx.drawImage(src, x1, y1, cw, ch, 0, 0, cw, ch);
+  return c.toDataURL("image/jpeg", 0.88);
 }
 
 async function callGemini(model, parts, schema){
   const key = localStorage.getItem("sh_gemini_key") || "";
   if (!key) throw new Error("Вставь ключ Gemini во вкладке «Настройки»!");
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { temperature: 0.3, responseMimeType: "application/json", responseSchema: schema }
-    })
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ contents:[{parts}], generationConfig:{ temperature:0.25, responseMimeType:"application/json", responseSchema:schema } })
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.message || "Ошибка Gemini API");
@@ -872,162 +545,116 @@ async function callGemini(model, parts, schema){
 async function processFile(){
   const file = $("#fileInput").files[0];
   if (!file) return alert("Сначала выбери файл!");
-  const btn = $("#upBtn"), msg = $("#upMsg");
-  btn.disabled = true; msg.classList.remove("hidden");
-  msg.textContent = "⏳ Читаю текст, формулы, схемы и отправляю в Gemini...";
-
+  const btn=$("#upBtn"), msg=$("#upMsg"); btn.disabled=true; msg.classList.remove("hidden");
+  msg.textContent = "⏳ Читаю файл, формулы и схемы, отправляю в Gemini...";
   try {
-    const { text, images, legacyWarn, pdfBuf } = await extractFileContent(file);
-    const detail = $("#detailLevel").value;
-    const model = $("#modelChoice").value;
+    const ext = file.name.toLowerCase().split(".").pop();
+    const { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf } = await extractFileContent(file);
+    const detail = $("#detailLevel").value, model = $("#modelChoice").value;
     const styles = {
-      short: "Сделай сжатый конспект: ключевые определения, формулы и выводы.",
-      standard: "Сделай чёткий учебный конспект с разделами ###, списками, формулами и таблицами сравнения.",
-      detailed: "Сделай максимально подробный разбор с выводами формул, примерами, таблицами и пояснениями каждого шага."
+      short:"Сделай сжатый конспект: ключевые определения, формулы и выводы.",
+      standard:"Сделай чёткий учебный конспект с разделами ###, списками, формулами и таблицами.",
+      detailed:"Сделай подробный учебный разбор с выводами формул, таблицами и примерами."
     };
-    const figNote = images.length ? `К тексту приложено ${images.length} изображений ([[FIG_0]] ... [[FIG_${images.length-1}]]). Вставляй маркер [[FIG_номер]] в подходящее место конспекта и кратко поясняй, что на схеме/графике.` : "";
-    const prompt = `Ты — опытный преподаватель. Составь структурированный учебный конспект по материалу из файла "${file.name}" на русском языке.
+
+    let figHint = "";
+    if (images.length) figHint = `Приложено ${images.length} схем ([[FIG_0]]...[[FIG_${images.length-1}]]). Вставляй [[FIG_номер]] в текст и поясняй схему.`;
+    else if (pageCanvases.length) figHint = `Приложено ${pageCanvases.length} страниц PDF (${pageCanvases.map((p,i)=>`индекс ${i} = стр.${p.pageNum}`).join(", ")}). Если на них есть схемы, графики или чертежи — добавь их в массив cropped_figures: укажи page_index (0..${pageCanvases.length-1}), caption (короткое название) и box_2d [ymin,xmin,ymax,xmax] (0..1000) СТРОГО вокруг самой схемы/графика с подписью (БЕЗ окружающего текста статьи!). Вставляй [[FIG_0]], [[FIG_1]] в нужное место full_markdown (индекс по порядку cropped_figures).`;
+
+    const prompt = `Ты — опытный преподаватель. Составь структурированный конспект по файлу "${file.name}" на русском языке.
 1. title: короткое понятное название темы.
-2. full_markdown: ${styles[detail]} Используй заголовки ###, списки, **жирный шрифт**, Markdown-таблицы. Для выделения смысла используй теги:
-   - [def]**Термин** — точное определение.[/def]
-   - [tip]Частая ошибка или что не перепутать.[/tip]
-   - [key]Главный вывод по теме в 2–3 предложениях.[/key]
-   Все формулы пиши в LaTeX ($...$ и $$...$$), русские индексы оформляй через \\text{...} (например Z_{\\text{н}}). ${figNote}
-3. short_markdown: выжимка «Для карточки» (то, что нужно успеть записать на контрольной: 1–2 определения, главная цепочка формул и вывод, в LaTeX).
+2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы и теги:
+   - [def]**Термин** — определение.[/def]
+   - [tip]Частая ошибка / что не путать.[/tip]
+   - [key]Главный вывод по теме.[/key]
+   Все формулы пиши строго в LaTeX ($...$ и $$...$$), русские индексы бери в \\text{...} (например Z_{\\text{н}}). ${figHint}
+3. short_markdown: выжимка «Для карточки» (определения, цепочка формул и вывод в LaTeX).
 4. key_terms: 5–10 терминов с определениями.
-5. flashcards: 8–12 блиц-карточек (вопрос — чёткий, ответ — ёмкий, формулы в LaTeX).`;
+5. flashcards: 8–12 блиц-карточек (вопрос и ответ, формулы в LaTeX).`;
 
     const schema = {
-      type: "OBJECT",
-      properties: {
-        title: { type: "STRING" },
-        full_markdown: { type: "STRING" },
-        short_markdown: { type: "STRING" },
-        key_terms: { type: "ARRAY", items: { type: "OBJECT", properties: { term:{type:"STRING"}, definition:{type:"STRING"} }, required:["term","definition"] } },
-        flashcards: { type: "ARRAY", items: { type: "OBJECT", properties: { question:{type:"STRING"}, answer:{type:"STRING"} }, required:["question","answer"] } }
+      type:"OBJECT",
+      properties:{
+        title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
+        key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
+        flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}},
+        cropped_figures:{type:"ARRAY",items:{type:"OBJECT",properties:{page_index:{type:"INTEGER"},caption:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["page_index","caption","box_2d"]}}
       },
-      required: ["title","full_markdown","short_markdown","key_terms","flashcards"]
+      required:["title","full_markdown","short_markdown","key_terms","flashcards"]
     };
 
     let parts = [];
-    if (pdfBuf && text.trim().length < 80) {
-      parts = [{ inlineData: { mimeType: "application/pdf", data: bufToBase64(pdfBuf) } }, { text: prompt }];
+    if (directMime) {
+      parts = [{ inlineData: { mimeType: directMime, data: bufToB64(directBuf) } }, { text: prompt }];
+    } else if (pdfBuf && text.trim().length < 80 && !pageCanvases.length) {
+      parts = [{ inlineData: { mimeType: "application/pdf", data: bufToB64(pdfBuf) } }, { text: prompt }];
     } else {
-      if (!text.trim() && !images.length) throw new Error("Файл пустой");
-      parts.push({ text: prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0, 260000) });
-      for (const im of images.filter(x => x.mimeType !== "image/svg+xml").slice(0, 6)) {
-        parts.push({ inlineData: { mimeType: im.mimeType, data: im.base64 } });
-      }
+      if (text.trim()) parts.push({ text: prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0,250000) });
+      else parts.push({ text: prompt });
+      for (const im of images.filter(x=>x.mimeType!=="image/svg+xml").slice(0,6)) parts.push({ inlineData:{mimeType:im.mimeType,data:im.base64} });
+      for (const pc of pageCanvases) parts.push({ inlineData:{mimeType:pc.mimeType,data:pc.base64} });
     }
 
     const ai = await callGemini(model, parts, schema);
-    const noteId = genId();
-    await dbPut("notes", {
-      id: noteId, subject_id: curSubId, title: ai.title, filename: file.name,
-      raw_text: text.trim() ? text : "[Скан PDF: распознан через Gemini]",
-      full_md: ai.full_markdown, short_md: ai.short_markdown, tldr: ai.short_markdown,
-      key_terms: ai.key_terms || [], rate: "",
-      images: images.map(im => ({ name: im.name, dataUrl: im.dataUrl })),
-      legacy_img_warn: legacyWarn, created_at: new Date().toISOString()
-    });
-    for (const c of (ai.flashcards || [])) {
-      await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: noteId, question: c.question, answer: c.answer, known: false, created_at: new Date().toISOString() });
+
+    let finalImages = images.map(im => ({ name: im.name, dataUrl: im.dataUrl }));
+    if (!finalImages.length && pageCanvases.length && Array.isArray(ai.cropped_figures)) {
+      for (const cf of ai.cropped_figures) {
+        const pc = pageCanvases[cf.page_index];
+        const cropped = pc ? cropBoxFromCanvas(pc.canvas, cf.box_2d) : null;
+        if (cropped) finalImages.push({ name: cf.caption || `Стр. ${pc.pageNum}`, dataUrl: cropped });
+      }
     }
-    curNoteId = noteId; noteMode = "full";
-    await loadData();
-    show("qs");
+
+    const noteId = genId();
+    const rawNote = directMime ? `[Файл .${ext} прочитан напрямую через Gemini]` : (text.trim() ? text : "[Скан PDF: распознан через Gemini]");
+    await dbPut("notes", {
+      id:noteId, subject_id:curSubId, title:ai.title, filename:file.name, raw_text:rawNote,
+      full_md:ai.full_markdown, short_md:ai.short_markdown, tldr:ai.short_markdown,
+      key_terms:ai.key_terms||[], rate:"", images:finalImages, legacy_img_warn:legacyWarn, created_at:new Date().toISOString()
+    });
+    for (const c of (ai.flashcards||[])) {
+      await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
+    }
+    curNoteId=noteId; noteMode="full"; await loadData(); show("qs");
   } catch (e) {
     msg.textContent = "❌ " + e.message;
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled=false; }
 }
 
 async function moreCards(noteId){
-  const n = allNotes.find(x => x.id === noteId);
-  if (!n) return;
-  const btn = $("#moreCardsBtn"); btn.disabled = true; btn.textContent = "⏳ Генерирую...";
+  const n=allNotes.find(x=>x.id===noteId); if(!n)return;
+  const btn=$("#moreCardsBtn"); btn.disabled=true; btn.textContent="⏳...";
   try {
-    const exist = allCards.filter(c => c.note_id === noteId).map(c => c.question).join("\n- ");
-    const src = (n.raw_text||"").length > 200 ? n.raw_text : (n.full_md || n.summary_md || "");
-    const schema = {
-      type: "OBJECT",
-      properties: { flashcards: { type: "ARRAY", items: { type: "OBJECT", properties: { question:{type:"STRING"}, answer:{type:"STRING"} }, required:["question","answer"] } } },
-      required: ["flashcards"]
-    };
-    const ai = await callGemini("gemini-3.5-flash-lite", [{ text: `Создай 6 НОВЫХ карточек вопрос-ответ (формулы в LaTeX $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,100000)}` }], schema);
-    for (const c of (ai.flashcards || [])) {
-      await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: noteId, question: c.question, answer: c.answer, known: false, created_at: new Date().toISOString() });
-    }
+    const exist=allCards.filter(c=>c.note_id===noteId).map(c=>c.question).join("\n- ");
+    const src=(n.raw_text||"").length>200?n.raw_text:(n.full_md||n.summary_md||"");
+    const schema={type:"OBJECT",properties:{flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}}},required:["flashcards"]};
+    const ai=await callGemini("gemini-3.5-flash-lite",[{text:`Создай 6 НОВЫХ карточек вопрос-ответ (формулы в LaTeX $...$), не повторяя:\n- ${exist}\n\nМатериал:\n${src.slice(0,100000)}`}],schema);
+    for(const c of (ai.flashcards||[])) await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
     await loadData();
-  } catch (e) { alert(e.message); }
-  finally { btn.disabled = false; btn.textContent = "+ Ещё 6 карточек (ИИ)"; }
+  } catch(e){ alert(e.message); } finally{ btn.disabled=false; btn.textContent="+ Ещё 6 (ИИ)"; }
 }
 
-/* ---------- 5. НАСТРОЙКИ И БЭКАП ---------- */
 function renderSettings(){
-  const savedKey = localStorage.getItem("sh_gemini_key") || "";
-  $("#v-set").innerHTML = `
-    <div class="card" style="max-width:720px;margin:0 auto">
-      <h2 style="margin-top:0">1. Ключ Gemini API</h2>
-      <p class="muted" style="font-size:14px">Ключ из Google AI Studio хранится только локально в твоём браузере.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px">
-        <button class="btn pri" onclick="saveKey()">Сохранить</button>
-      </div>
-      <div id="keyMsg" class="muted" style="font-size:13px;margin-top:6px">${savedKey ? "✅ Ключ сохранён" : "⚠️ Ключ не добавлен"}</div>
+  const savedKey=localStorage.getItem("sh_gemini_key")||"";
+  $("#v-set").innerHTML=`<div class="card" style="max-width:720px;margin:0 auto">
+    <h2 style="margin-top:0">1. Ключ Gemini API</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px"><button class="btn pri" onclick="saveKey()">Сохранить</button></div>
+    <div id="keyMsg" class="muted" style="font-size:13px;margin-top:6px">${savedKey?"✅ Ключ сохранён":"⚠️ Ключ не добавлен"}</div>
+    <h2>2. Предмет</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span>Текущий: <b>${esc(curSub()?.name)}</b></span>
+      ${subjects.length>1?`<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>`:""}</div>
+    <h2>3. Резервная копия / перенос на телефон</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportBackup()">⬇ Скачать копию (.json)</button>
+      <label class="btn" style="cursor:pointer">⬆ Загрузить копию<input type="file" accept=".json" style="display:none" onchange="importBackup(this)"></label></div>
+  </div>`;
+}
+function saveKey(){ const v=$("#apiKeyInp").value.trim(); localStorage.setItem("sh_gemini_key",v); $("#keyMsg").textContent=v?"✅ Ключ сохранён":"Ключ удалён"; }
+async function deleteCurrentSubject(){ if(!confirm(`Удалить предмет «${curSub()?.name}»?`))return; await dbDel("subjects",curSubId); for(const n of subNotes())await dbDel("notes",n.id); for(const c of subCards())await dbDel("cards",c.id); curSubId=null; curNoteId=null; await loadData(); }
+async function exportBackup(){ const data={subjects:await dbAll("subjects"),notes:await dbAll("notes"),cards:await dbAll("cards")}; const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"})); a.download=`studyhub_${new Date().toISOString().slice(0,10)}.json`; a.click(); }
+async function importBackup(inp){ const f=inp.files[0]; if(!f)return; try{ const d=JSON.parse(await f.text()); for(const s of(d.subjects||[]))await dbPut("subjects",s); for(const n of(d.notes||[]))await dbPut("notes",n); for(const c of(d.cards||[]))await dbPut("cards",c); await loadData(); alert("Копия загружена!"); }catch{ alert("Неверный файл копии"); } }
 
-      <h2>2. Управление предметами</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <span>Текущий: <b>${esc(curSub()?.name)}</b></span>
-        ${subjects.length > 1 ? `<button class="btn bad" onclick="deleteCurrentSubject()">Удалить этот предмет</button>` : `<span class="muted" style="font-size:13px">(нельзя удалить последний предмет)</span>`}
-      </div>
-
-      <h2>3. Резервная копия / перенос на телефон</h2>
-      <p class="muted" style="font-size:14px">Сохрани все предметы, конспекты, схемы и карточки в файл, чтобы перенести на другое устройство.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" onclick="exportBackup()">⬇ Скачать копию (.json)</button>
-        <label class="btn" style="cursor:pointer">⬆ Загрузить копию
-          <input type="file" accept=".json" style="display:none" onchange="importBackup(this)">
-        </label>
-      </div>
-    </div>`;
-}
-function saveKey(){
-  const v = $("#apiKeyInp").value.trim();
-  localStorage.setItem("sh_gemini_key", v);
-  $("#keyMsg").textContent = v ? "✅ Ключ сохранён" : "Ключ удалён";
-}
-async function deleteCurrentSubject(){
-  if (!confirm(`Удалить предмет «${curSub()?.name}» со всеми конспектами и карточками?`)) return;
-  await dbDel("subjects", curSubId);
-  for (const n of subNotes()) await dbDel("notes", n.id);
-  for (const c of subCards()) await dbDel("cards", c.id);
-  curSubId = null; curNoteId = null;
-  await loadData();
-}
-async function exportBackup(){
-  const data = { subjects: await dbAll("subjects"), notes: await dbAll("notes"), cards: await dbAll("cards") };
-  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `studyhub_backup_${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-}
-async function importBackup(inp){
-  const f = inp.files[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    for (const s of (data.subjects||[])) await dbPut("subjects", s);
-    for (const n of (data.notes||[])) await dbPut("notes", n);
-    for (const c of (data.cards||[])) await dbPut("cards", c);
-    await loadData();
-    alert("Копия успешно восстановлена!");
-  } catch { alert("Неверный файл копии"); }
-}
-
-show(curView);
-loadData();
+show(curView); loadData();
 </script>
 </body>
 </html>
