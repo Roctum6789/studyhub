@@ -42,6 +42,7 @@ h1{font-size:25px;line-height:1.25;margin:0 0 6px}h2{font-size:20px;margin:20px 
 .qwrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}.qwrap>*{min-width:0}
 aside{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding:12px}
 aside .lec{font-size:12px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:4px 6px 6px;display:flex;justify-content:space-between}
+aside .sbox{margin-bottom:8px;padding:6px 9px;font-size:13.5px}
 .qbtn{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:9px;font-size:14.5px;line-height:1.3}
 .qbtn:hover{background:var(--bg)}.qbtn.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
 .qbtn .n{font-family:var(--mono);flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--bg);border:2px solid var(--none)}
@@ -66,8 +67,9 @@ aside .lec{font-size:12px;text-transform:uppercase;color:var(--muted);font-weigh
 .key>span,.tip>span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;margin-bottom:2px}
 .key>span{color:var(--key-b)}.tip>span{color:var(--tip-b)}.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0}
 figure{margin:16px auto;text-align:center}
-figure img{max-width:100%;max-height:420px;background:#fff;border-radius:10px;padding:8px;border:1px solid var(--line);cursor:zoom-in}
-figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
+figure img{max-width:100%;max-height:460px;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line);cursor:zoom-in}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.fig-del{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:6px;padding:1px 7px;font-size:11.5px}
 .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
 .term{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.term b{color:var(--pri);display:block;margin-bottom:3px}
 .tw{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:15px}
@@ -84,6 +86,9 @@ th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-ali
 .opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card)}.opts input{width:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin-bottom:12px;background:var(--bg)}
+.q-list{max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;background:var(--bg)}
+.q-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.q-item:last-child{border-bottom:0}.q-item input{width:auto}
 .raw{white-space:pre-wrap;font-size:13.5px;background:var(--bg);padding:14px;border-radius:10px;max-height:440px;overflow-y:auto;border:1px solid var(--line)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}.modal.on{display:flex}
 .modal img{max-width:100%;max-height:92vh;border-radius:10px;background:#fff;padding:6px}.hidden{display:none!important}
@@ -99,7 +104,7 @@ nav.tabs .sm{display:none}
   main{padding-block:12px calc(86px + env(safe-area-inset-bottom,0px))}.card{padding:14px;border-radius:14px}h1{font-size:21px}
   .qwrap{grid-template-columns:minmax(0,1fr);gap:10px}
   aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 49px);z-index:15;max-height:none;display:flex;gap:6px;overflow-x:auto;padding:8px;border-radius:12px;scrollbar-width:none}
-  aside::-webkit-scrollbar{display:none}aside .lec,.qbtn .t{display:none}.qbtn{flex:none;width:auto;padding:0}
+  aside::-webkit-scrollbar{display:none}aside .lec,aside .sbox,.qbtn .t{display:none}.qbtn{flex:none;width:auto;padding:0}
   .qbtn .n{width:38px;height:38px;border-radius:10px;font-size:15px}.qbtn.on .n{background:var(--pri);color:#fff;border-color:var(--pri)}.qbtn.on{background:transparent}
   .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 5px;font-size:12.5px}.tools>.btn{width:100%}.rate{width:100%}.rate button{flex:1;padding:8px 4px}
   .pager{flex-direction:column}.pager .btn{width:100%;text-align:left}.ticket,.grid2{grid-template-columns:1fr}.timer{font-size:40px}
@@ -136,6 +141,8 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.clo
 const DB_NAME = "studyhub_db_v1";
 const RATE = { bad: "Не помню", mid: "Плаваю", good: "Знаю" };
 const WEIGHT = { bad: 4, mid: 2.5, good: 1 };
+const STUDY_EXTS = new Set(["pdf","doc","docx","ppt","pptx","odt","odp","txt","md"]);
+const ARCHIVE_EXTS = new Set(["zip","rar","7z","tar","gz","tgz","tbz2","txz"]);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const genId = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now());
@@ -146,7 +153,7 @@ const store = {
 
 let subjects=[], allNotes=[], allCards=[], curSubId=store.get("curSubId",null), curNoteId=store.get("curNoteId",null);
 let noteMode=store.get("noteMode","full"), curView=store.get("view","qs"), quiz=false, cardsScope="note", studyIdx=0, flipped=false, onlyUnknown=false;
-let examState=null, timerId=null;
+let searchQuery="", pendingQueue=[], examState=null, timerId=null, libArchMod=null;
 if (!["qs","exam","upload","set"].includes(curView)) curView = "qs";
 
 const savedTheme = store.get("theme", null);
@@ -203,7 +210,7 @@ async function quickAddSubject(){
   await loadData();
 }
 
-/* ---------- МАТЕМАТИКА (ПРЯМОЙ РЕНДЕР KATEX + АВТОПОЧИНКА ГРАНИЦ) ---------- */
+/* ---------- МАТЕМАТИКА И MARKDOWN ---------- */
 const MATH_RE = /\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$|\\\[([\s\S]+?)\\\]|\\\(([^\n]+?)\\\)/g;
 function fixMath(s){
   return String(s ?? "")
@@ -225,12 +232,10 @@ function extractMathSlots(str, slots){
 }
 function textWithMath(str){
   const slots = [];
-  return esc(extractMathSlots(str, slots)).replace(/@@M(\d+)@@/g, (_, i) => {
-    const s = slots[Number(i)]; return katexHtml(s.tex, s.d);
-  });
+  return esc(extractMathSlots(str, slots)).replace(/@@M(\d+)@@/g, (_, i) => katexHtml(slots[Number(i)].tex, slots[Number(i)].d));
 }
 
-function mdToHtml(md, images){
+function mdToHtml(md, images, noteId){
   const slots = [];
   let h = esc(extractMathSlots(md, slots));
   h = h.replace(/((?:^[ \t]*\|.*\|[ \t]*$\n?){2,})/gm, block => {
@@ -244,14 +249,16 @@ function mdToHtml(md, images){
   h = h.replace(/\[tip\]([\s\S]*?)\[\/tip\]/gi, (_,b)=>`<div class="tip"><span>Не путай</span>${b.trim()}</div>`);
   const imgs = images || [];
   h = h.replace(/\[\[FIG_(\d+)\]\]/g, (_, idx) => {
-    const im = imgs[Number(idx)];
-    return im ? `<figure><img src="${im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${Number(idx)+1}.</b> ${esc(im.name)}</figcaption></figure>` : "";
+    const i = Number(idx), im = imgs[i];
+    if (!im) return "";
+    const delBtn = noteId ? `<button class="fig-del" onclick="removeFigure('${noteId}',${i})">✕ Убрать</button>` : "";
+    return `<figure><img src="${im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><span><b>Схема ${i+1}.</b> ${esc(im.name)}</span>${delBtn}</figcaption></figure>`;
   });
   h = h.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");
   h = h.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`(.*?)`/g,"<code>$1</code>");
   h = h.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul>${m}</ul>`);
   h = h.replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
-  return h.replace(/@@M(\d+)@@/g, (_,i)=>{ const s=slots[Number(i)]; return katexHtml(s.tex, s.d); });
+  return h.replace(/@@M(\d+)@@/g, (_,i)=>katexHtml(slots[Number(i)].tex, slots[Number(i)].d));
 }
 function zoomSrc(src){ $("#imgModalPic").src = src; $("#imgModal").classList.add("on"); }
 
@@ -269,36 +276,42 @@ function renderCurrentView(){
   if (curView === "set") renderSettings();
 }
 
+/* ---------- КОНСПЕКТЫ И КАРТОЧКИ ---------- */
 function renderQs(){
-  const list = subNotes(), side = $("#side"), qcard = $("#qcard");
-  if (!list.length) {
+  const fullList = subNotes(), side = $("#side"), qcard = $("#qcard");
+  if (!fullList.length) {
     side.innerHTML = `<div class="lec">${esc(curSub()?.name)}</div><div class="muted" style="font-size:13px;padding:6px">Пусто</div>`;
     qcard.innerHTML = `<div style="text-align:center;padding:22px 8px"><span class="pill">${esc(curSub()?.name)}</span>
       <h2 style="margin-top:10px">В этом предмете пока нет конспектов</h2>
-      <p class="muted">Загрузи PDF, DOC/DOCX, PPT/PPTX или TXT — сайт выделит главное, соберёт формулы, вырежет схемы и сделает карточки.</p>
-      <button class="btn pri" onclick="show('upload')">📤 Загрузить первый файл</button></div>`;
+      <p class="muted">Загрузи PDF, DOC/DOCX, PPT/PPTX, TXT или целый архив (ZIP, RAR, 7Z) — сайт разберёт материалы и создаст карточки.</p>
+      <button class="btn pri" onclick="show('upload')">📤 Загрузить файлы или архив</button></div>`;
     return;
   }
-  if (!curNoteId || !list.find(n => n.id === curNoteId)) curNoteId = list[0].id;
+  const q = searchQuery.trim().toLowerCase();
+  const list = q ? fullList.filter(n => (n.title + " " + n.filename + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
+  if (!curNoteId || !fullList.find(n => n.id === curNoteId)) curNoteId = fullList[0].id;
   store.set("curNoteId", curNoteId);
-  const idx = list.findIndex(n => n.id === curNoteId), n = list[idx];
-  side.innerHTML = `<div class="lec"><span>${esc(curSub()?.name)}</span><span>${list.length} шт.</span></div>` +
-    list.map((it, i) => `<button class="qbtn ${it.id===curNoteId?"on":""}" onclick="openNote('${it.id}')"><span class="n ${it.rate?'dot-'+it.rate:''}">${i+1}</span><span class="t">${esc(it.title)}</span></button>`).join("");
+  const idx = fullList.findIndex(n => n.id === curNoteId), n = fullList[idx];
+
+  side.innerHTML = `<div class="lec"><span>${esc(curSub()?.name)}</span><span>${fullList.length} шт.</span></div>
+    <input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск по темам..." oninput="searchQuery=this.value;renderSideOnly();">
+    <div id="sideBtns">${renderSideButtons(list, fullList)}</div>`;
+
   const act = side.querySelector(".qbtn.on");
   if (act && getComputedStyle(side).display === "flex") side.scrollLeft = act.offsetLeft - side.clientWidth / 2 + act.offsetWidth / 2;
 
-  const prev = list[idx-1], next = list[idx+1], ncCount = allCards.filter(c => c.note_id === n.id).length;
+  const prev = fullList[idx-1], next = fullList[idx+1], ncCount = allCards.filter(c => c.note_id === n.id).length;
   let bodyHtml = "";
   if (noteMode === "full" || noteMode === "short") {
     const md = noteMode === "full" ? (n.full_md || n.summary_md || "") : (n.short_md || n.tldr || "");
-    bodyHtml = mdToHtml(md, n.images);
+    bodyHtml = mdToHtml(md, n.images, n.id);
     if (noteMode === "full" && (n.key_terms || []).length) {
       bodyHtml += `<h3>Ключевые термины</h3><div class="terms">${n.key_terms.map(t=>`<div class="term"><b>${textWithMath(t.term)}</b><div>${textWithMath(t.definition)}</div></div>`).join("")}</div>`;
     }
     const imgs = n.images || [], used = new Set([...md.matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m => Number(m[1])));
     const unused = imgs.map((im,i)=>({im,i})).filter(x=>!used.has(x.i));
     if (noteMode === "full" && unused.length) {
-      bodyHtml += `<h3>Схемы и графики</h3>` + unused.map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</figcaption></figure>`).join("");
+      bodyHtml += `<h3>Схемы и графики</h3>` + unused.map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><span><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</span><button class="fig-del" onclick="removeFigure('${n.id}',${x.i})">✕ Убрать</button></figcaption></figure>`).join("");
     }
     if (n.legacy_img_warn) bodyHtml += `<div class="tip"><span>Схемы из старого Word</span>Часть схем в .docx была в формате .wmf/.emf. Пересохрани документ в PDF и загрузи — схемы вырежутся автоматически.</div>`;
   } else if (noteMode === "raw") bodyHtml = `<div class="raw">${esc(n.raw_text)}</div>`;
@@ -306,7 +319,7 @@ function renderQs(){
 
   qcard.innerHTML = `
     <div class="qhead">
-      <div><span class="pill">Конспект ${idx+1} из ${list.length} · ${esc(n.filename)}</span><h1 style="margin-top:8px">${esc(n.title)}</h1></div>
+      <div><span class="pill">Конспект ${idx+1} из ${fullList.length} · ${esc(n.filename)}</span><h1 style="margin-top:8px">${esc(n.title)}</h1></div>
       <div class="seg">
         <button class="${noteMode==='full'?'on':''}" onclick="setMode('full')">Полный ответ</button>
         <button class="${noteMode==='short'?'on':''}" onclick="setMode('short')">Для карточки</button>
@@ -317,13 +330,42 @@ function renderQs(){
     <div class="tools">
       ${(noteMode==="full"||noteMode==="short")?`<button class="btn ${quiz?'pri':''}" onclick="quiz=!quiz;renderQs();">${quiz?'Показать ответ':'✍ Проверь себя'}</button>`:""}
       <div class="rate">${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateNote('${n.id}','${k}')">${t}</button>`).join("")}</div>
-      <button class="btn bad" style="margin-left:auto" onclick="deleteNote('${n.id}')">Удалить</button>
+      <button class="btn" style="margin-left:auto" onclick="downloadNoteMd('${n.id}')">⬇ .md</button>
+      <button class="btn bad" onclick="deleteNote('${n.id}')">Удалить</button>
     </div>
     <div class="content ${(quiz && (noteMode==='full'||noteMode==='short'))?'quiz':''}">
       <div class="veil"><div class="card"><b>Напиши ответ по памяти</b><p class="muted">Распиши «${esc(n.title)}» на листе с формулами и схемами, потом открой и сверь.</p><button class="btn pri" onclick="quiz=false;renderQs();">Показать ответ</button></div></div>
       <div class="body">${bodyHtml}</div>
     </div>
     <div class="pager">${prev?`<button class="btn" onclick="openNote('${prev.id}')">← ${idx}. ${esc(prev.title)}</button>`:`<span></span>`}${next?`<button class="btn" onclick="openNote('${next.id}')">${idx+2}. ${esc(next.title)} →</button>`:`<span></span>`}</div>`;
+}
+
+function renderSideButtons(list, fullList){
+  return list.map(it => {
+    const num = fullList.indexOf(it) + 1;
+    return `<button class="qbtn ${it.id===curNoteId?"on":""}" onclick="openNote('${it.id}')"><span class="n ${it.rate?'dot-'+it.rate:''}">${num}</span><span class="t">${esc(it.title)}</span></button>`;
+  }).join("") || `<div class="muted" style="font-size:13px;padding:6px">Ничего не найдено</div>`;
+}
+function renderSideOnly(){
+  const fullList = subNotes(), q = searchQuery.trim().toLowerCase();
+  const list = q ? fullList.filter(n => (n.title + " " + n.filename + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
+  const el = $("#sideBtns"); if (el) el.innerHTML = renderSideButtons(list, fullList);
+}
+
+async function removeFigure(noteId, figIdx){
+  const n = allNotes.find(x => x.id === noteId); if (!n || !n.images) return;
+  n.images[figIdx] = null;
+  await dbPut("notes", n);
+  renderQs();
+}
+
+function downloadNoteMd(noteId){
+  const n = allNotes.find(x => x.id === noteId); if (!n) return;
+  const md = `# ${n.title}\n\n${n.full_md || n.summary_md || ""}\n\n## Для карточки\n${n.short_md || ""}`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+  a.download = `${n.title.replace(/[^\wа-яА-ЯёЁ-]+/g, "_")}.md`;
+  a.click();
 }
 
 function buildCardsHtml(note){
@@ -411,20 +453,110 @@ function renderExam(){
 }
 async function rateExam(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=r; await dbPut("notes",n); } renderExam(); }
 
+/* ---------- ЗАГРУЗКА И РАСПАКОВКА АРХИВОВ ---------- */
 function renderUpload(){
-  $("#v-upload").innerHTML=`<div class="card" style="max-width:720px;margin:0 auto">
-    <span class="pill">Предмет: ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить материал</h1>
-    <p class="muted">Форматы: <b>PDF</b> (с вырезкой схем), <b>DOC / DOCX</b>, <b>PPT / PPTX</b>, <b>ODT / ODP</b>, <b>TXT / MD</b>.</p>
-    <div class="drop"><input type="file" id="fileInput" accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md"></div>
+  $("#v-upload").innerHTML=`<div class="card" style="max-width:740px;margin:0 auto">
+    <span class="pill">Предмет: ${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить материалы или архив</h1>
+    <p class="muted">Форматы: <b>PDF</b> (с умной вырезкой схем), <b>DOC / DOCX</b>, <b>PPT / PPTX</b>, <b>ODT / ODP</b>, <b>TXT / MD</b> и архивы <b>ZIP, RAR, 7Z, TAR, GZ</b>.</p>
+    <div class="drop"><input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md,.zip,.rar,.7z,.tar,.gz,.tgz,.tbz2,.txz" onchange="onFilesPicked()"></div>
+    <div id="queueBox" class="hidden"></div>
     <div class="grid2">
       <div><label class="muted" style="font-size:12px">Подробность</label><select id="detailLevel"><option value="short">Краткая шпаргалка</option><option value="standard" selected>Стандартный конспект</option><option value="detailed">Подробный разбор</option></select></div>
-      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (точнее режет схемы)</option></select></div>
+      <div><label class="muted" style="font-size:12px">Модель Gemini (бесплатная)</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (быстрая)</option><option value="gemini-3.8-flash">Gemini 3.8 Flash (лучше вырезает схемы)</option></select></div>
     </div>
-    <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="processFile()">✨ Прочитать файл, схемы и сделать конспект + карточки</button>
+    <button class="btn pri" id="upBtn" style="width:100%;padding:11px" onclick="runUploadQueue()">✨ Обработать и создать конспекты + карточки</button>
     <div id="upMsg" class="def hidden" style="margin-top:12px"></div>
   </div>`;
 }
 
+async function unpackArchive(name, buf){
+  const ext = name.toLowerCase().split(".").pop(), out = [];
+  const keepFile = (path) => {
+    const base = path.split("/").pop();
+    if (!base || path.includes("__MACOSX/") || base.startsWith("._") || base.startsWith(".")) return false;
+    return STUDY_EXTS.has(base.toLowerCase().split(".").pop());
+  };
+  if (ext === "zip") {
+    const zip = await JSZip.loadAsync(buf);
+    for (const p of Object.keys(zip.files).sort()) {
+      if (zip.files[p].dir || !keepFile(p)) continue;
+      const bytes = await zip.files[p].async("arraybuffer");
+      out.push({ name: p.split("/").pop(), path: p, buf: bytes });
+    }
+    return out;
+  }
+  if (!libArchMod) {
+    const { ArchiveReader, libarchiveWasm } = await import("https://cdn.jsdelivr.net/npm/libarchive-wasm@1.2.0/+esm");
+    const mod = await libarchiveWasm({ locateFile: f => "https://cdn.jsdelivr.net/npm/libarchive-wasm@1.2.0/dist/" + f });
+    libArchMod = { ArchiveReader, mod };
+  }
+  const reader = new libArchMod.ArchiveReader(libArchMod.mod, new Int8Array(buf));
+  try {
+    for (const entry of reader.entries()) {
+      const p = entry.getPathname();
+      if (!keepFile(p)) continue;
+      const bytes = entry.readData();
+      if (bytes && bytes.length) out.push({ name: p.split("/").pop(), path: p, buf: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
+    }
+  } finally { reader.free(); }
+  return out;
+}
+
+async function onFilesPicked(){
+  const files = Array.from($("#fileInput").files || []);
+  const qBox = $("#queueBox"), msg = $("#upMsg");
+  pendingQueue = [];
+  if (!files.length) { qBox.classList.add("hidden"); return; }
+
+  const hasArchive = files.some(f => ARCHIVE_EXTS.has(f.name.toLowerCase().split(".").pop()));
+  if (!hasArchive && files.length === 1) {
+    qBox.classList.add("hidden");
+    const f = files[0];
+    pendingQueue.push({ name: f.name, path: f.name, buf: await f.arrayBuffer(), checked: true });
+    return;
+  }
+
+  msg.classList.remove("hidden"); msg.textContent = "⏳ Распаковываю архив...";
+  try {
+    for (const f of files) {
+      const ext = f.name.toLowerCase().split(".").pop();
+      const buf = await f.arrayBuffer();
+      if (ARCHIVE_EXTS.has(ext)) {
+        const items = await unpackArchive(f.name, buf);
+        for (const it of items) pendingQueue.push({ ...it, checked: true });
+      } else if (STUDY_EXTS.has(ext)) {
+        pendingQueue.push({ name: f.name, path: f.name, buf, checked: true });
+      }
+    }
+    if (!pendingQueue.length) {
+      msg.textContent = "⚠️ В архиве не найдено файлов PDF, DOC/DOCX, PPT/PPTX, ODT или TXT.";
+      qBox.classList.add("hidden"); return;
+    }
+    msg.classList.add("hidden");
+    renderQueueBox();
+  } catch (e) {
+    msg.textContent = "❌ Ошибка распаковки (возможно, архив с паролем или повреждён): " + e.message;
+    qBox.classList.add("hidden");
+  }
+}
+
+function renderQueueBox(){
+  const qBox = $("#queueBox");
+  qBox.classList.remove("hidden");
+  qBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13.5px">
+      <b>Найдено файлов: ${pendingQueue.length}</b>
+      <button class="btn" style="padding:4px 10px;font-size:12.5px" onclick="toggleAllQueue()">Выбрать / снять все</button>
+    </div>
+    <div class="q-list">${pendingQueue.map((it,i)=>`<label class="q-item"><input type="checkbox" ${it.checked?'checked':''} onchange="pendingQueue[${i}].checked=this.checked"><span>${esc(it.path)} <span class="muted">(${Math.max(1,Math.round(it.buf.byteLength/1024))} КБ)</span></span></label>`).join("")}</div>`;
+}
+function toggleAllQueue(){
+  const allOn = pendingQueue.every(x => x.checked);
+  pendingQueue.forEach(x => x.checked = !allOn);
+  renderQueueBox();
+}
+
+/* ---------- ПАРСИНГ ФОРМУЛ WORD И PDF ---------- */
 function ommlChild(p,name){ const ch=Array.from(p.children||[]).find(c=>c.localName===name); return ch?ommlToLatex(ch):""; }
 function ommlToLatex(n){
   if(!n)return""; const ln=n.localName;
@@ -459,17 +591,13 @@ async function extractZipImgs(zip,prefix){
   return {images,legacyWarn};
 }
 function bufToB64(buf){ const b=new Uint8Array(buf); let s=""; for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000)); return btoa(s); }
+const OFFICE_MIMES = { doc:"application/msword", ppt:"application/vnd.ms-powerpoint", odt:"application/vnd.oasis.opendocument.text", odp:"application/vnd.oasis.opendocument.presentation" };
 
-const OFFICE_MIMES = {
-  doc: "application/msword", ppt: "application/vnd.ms-powerpoint",
-  odt: "application/vnd.oasis.opendocument.text", odp: "application/vnd.oasis.opendocument.presentation"
-};
-
-async function extractFileContent(file){
-  const ext = file.name.toLowerCase().split(".").pop(), buf = await file.arrayBuffer();
+async function extractBufferContent(filename, buf){
+  const ext = filename.toLowerCase().split(".").pop();
   if (OFFICE_MIMES[ext]) {
-    if (buf.byteLength > 14 * 1024 * 1024) throw new Error("Файл >14 МБ: пересохрани его в .docx или .pdf");
-    return { text: "", images: [], pageCanvases: [], directMime: OFFICE_MIMES[ext], directBuf: buf };
+    if (buf.byteLength > 14 * 1024 * 1024) throw new Error("Файл >14 МБ: пересохрани в .docx или .pdf");
+    return { text:"", images:[], pageCanvases:[], directMime:OFFICE_MIMES[ext], directBuf:buf };
   }
   if (ext === "pdf") {
     const pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
@@ -485,17 +613,17 @@ async function extractFileContent(file){
       if (line.trim()) lines.push(line.trim());
       const txt = lines.filter(Boolean).join("\n");
       if (txt) pages.push(`--- Страница ${i} ---\n${txt}`);
-      if (pageCanvases.length < 6) {
+      if (pageCanvases.length < 12) {
         try {
           const ops = await page.getOperatorList();
           const hasRaster = ops.fnArray.some(f => f === pdfjsLib.OPS.paintImageXObject || f === pdfjsLib.OPS.paintInlineImageXObject);
           const pathCount = ops.fnArray.filter(f => f === pdfjsLib.OPS.constructPath).length;
-          if (hasRaster || pathCount > 15 || !txt) {
-            const vp = page.getViewport({ scale: 1.5 });
+          if (hasRaster || pathCount > 12 || !txt) {
+            const vp = page.getViewport({ scale: 1.6 });
             const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-            const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+            const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,c.width,c.height);
             await page.render({ canvasContext: ctx, viewport: vp }).promise;
-            const dUrl = c.toDataURL("image/jpeg", 0.85);
+            const dUrl = c.toDataURL("image/jpeg", 0.88);
             pageCanvases.push({ pageNum: i, canvas: c, base64: dUrl.split(",")[1], mimeType: "image/jpeg" });
           }
         } catch {}
@@ -530,27 +658,49 @@ async function extractFileContent(file){
   throw new Error("Формат не поддерживается");
 }
 
+function autoTrimCanvas(src, pad = 12){
+  const w = src.width, h = src.height, img = src.getContext("2d").getImageData(0,0,w,h).data;
+  let top = h, bot = 0, left = w, right = 0;
+  for (let y = 0; y < h; y += 2) {
+    for (let x = 0; x < w; x += 2) {
+      const k = (y * w + x) * 4;
+      if (img[k] < 245 || img[k+1] < 245 || img[k+2] < 245) {
+        if (y < top) top = y; if (y > bot) bot = y; if (x < left) left = x; if (x > right) right = x;
+      }
+    }
+  }
+  if (top >= bot || left >= right) return src;
+  const x1 = Math.max(0, left - pad), y1 = Math.max(0, top - pad), x2 = Math.min(w, right + pad + 2), y2 = Math.min(h, bot + pad + 2);
+  const out = document.createElement("canvas"); out.width = x2 - x1; out.height = y2 - y1;
+  const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,out.width,out.height);
+  ctx.drawImage(src, x1, y1, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+
 function cropBoxFromCanvas(src, box){
   if (!src || !Array.isArray(box) || box.length !== 4) return null;
-  const [ymin, xmin, ymax, xmax] = box;
-  const W = src.width, H = src.height;
-  const x1 = Math.max(0, ((xmin - 12) / 1000) * W), y1 = Math.max(0, ((ymin - 12) / 1000) * H);
-  const x2 = Math.min(W, ((xmax + 12) / 1000) * W), y2 = Math.min(H, ((ymax + 12) / 1000) * H);
+  const [ymin, xmin, ymax, xmax] = box, W = src.width, H = src.height;
+  const x1 = Math.max(0, ((xmin - 24) / 1000) * W), y1 = Math.max(0, ((ymin - 16) / 1000) * H);
+  const x2 = Math.min(W, ((xmax + 24) / 1000) * W), y2 = Math.min(H, ((ymax + 16) / 1000) * H);
   const cw = Math.round(x2 - x1), ch = Math.round(y2 - y1);
   if (cw < 30 || ch < 30) return null;
   const c = document.createElement("canvas"); c.width = cw; c.height = ch;
   const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,cw,ch);
   ctx.drawImage(src, x1, y1, cw, ch, 0, 0, cw, ch);
-  return c.toDataURL("image/jpeg", 0.88);
+  return autoTrimCanvas(c, 12).toDataURL("image/jpeg", 0.90);
 }
 
-async function callGemini(model, parts, schema){
+async function callGemini(model, parts, schema, statusEl){
   const key = localStorage.getItem("sh_gemini_key") || "";
   if (!key) throw new Error("Вставь ключ Gemini во вкладке «Настройки»!");
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-    method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({ contents:[{parts}], generationConfig:{ temperature:0.25, responseMimeType:"application/json", responseSchema:schema } })
-  });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const body = JSON.stringify({ contents:[{parts}], generationConfig:{ temperature:0.25, responseMimeType:"application/json", responseSchema:schema } });
+  let res = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body });
+  if (res.status === 429) {
+    if (statusEl) statusEl.textContent = "⏳ Пауза 15 сек (лимит бесплатного тарифа Gemini)...";
+    await new Promise(r => setTimeout(r, 15000));
+    res = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body });
+  }
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.message || "Ошибка Gemini API");
   const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -558,26 +708,54 @@ async function callGemini(model, parts, schema){
   return JSON.parse(raw);
 }
 
-async function processFile(){
-  const file = $("#fileInput").files[0];
-  if (!file) return alert("Сначала выбери файл!");
-  const btn=$("#upBtn"), msg=$("#upMsg"); btn.disabled=true; msg.classList.remove("hidden");
-  msg.textContent = "⏳ Читаю файл, формулы и схемы, отправляю в Gemini...";
-  try {
-    const ext = file.name.toLowerCase().split(".").pop();
-    const { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf } = await extractFileContent(file);
-    const detail = $("#detailLevel").value, model = $("#modelChoice").value;
-    const styles = {
-      short:"Сделай сжатый конспект: ключевые определения, формулы и выводы.",
-      standard:"Сделай чёткий учебный конспект с разделами ###, списками, формулами и таблицами.",
-      detailed:"Сделай подробный учебный разбор с выводами формул, таблицами и примерами."
-    };
+async function detectPdfFigures(pageCanvases, model, msgEl){
+  const out = [];
+  const figSchema = {
+    type:"OBJECT",
+    properties:{ figures:{ type:"ARRAY", items:{ type:"OBJECT", properties:{ page_index:{type:"INTEGER"}, caption:{type:"STRING"}, box_2d:{type:"ARRAY",items:{type:"INTEGER"}} }, required:["page_index","caption","box_2d"] } } },
+    required:["figures"]
+  };
+  for (let start = 0; start < pageCanvases.length; start += 4) {
+    const batch = pageCanvases.slice(start, start + 4);
+    const desc = batch.map((p, i) => `page_index ${i} = Страница ${p.pageNum}`).join(", ");
+    const figPrompt = `Найди на приложенных страницах (${desc}) КАЖДЫЙ отдельный график, схему, осциллограмму или рисунок.
+СТРОГИЕ ПРАВИЛА:
+1. Выделяй КАЖДЫЙ рисунок ОТДЕЛЬНЫМ объектом в figures (например Рис. 1 — отдельно, Рис. 2 — отдельно). НИКОГДА не объединяй два разных рисунка в одну рамку!
+2. box_2d = [ymin, xmin, ymax, xmax] (0..1000) должен охватывать ТОЛЬКО сам рисунок (все оси, буквы, стрелки) и его подпись «Рис. N...» под ним. НЕ включай абзацы обычного текста и формулы лекции над или под рисунком!
+3. Если на странице только текст и формулы без схем/графиков — ничего не добавляй для неё.`;
+    const parts = batch.map(p => ({ inlineData: { mimeType: p.mimeType, data: p.base64 } }));
+    parts.push({ text: figPrompt });
+    const res = await callGemini(model, parts, figSchema, msgEl);
+    for (const f of (res.figures || [])) {
+      const pc = batch[f.page_index];
+      const dataUrl = pc ? cropBoxFromCanvas(pc.canvas, f.box_2d) : null;
+      if (dataUrl) out.push({ name: f.caption || `Стр. ${pc.pageNum}`, dataUrl, mimeType: "image/jpeg", base64: dataUrl.split(",")[1] });
+    }
+  }
+  return out;
+}
 
-    let figHint = "";
-    if (images.length) figHint = `Приложено ${images.length} схем ([[FIG_0]]...[[FIG_${images.length-1}]]). Вставляй [[FIG_номер]] в текст и поясняй схему.`;
-    else if (pageCanvases.length) figHint = `Приложено ${pageCanvases.length} страниц PDF (${pageCanvases.map((p,i)=>`индекс ${i} = стр.${p.pageNum}`).join(", ")}). Если на них есть схемы, графики или чертежи — добавь их в cropped_figures: укажи page_index (0..${pageCanvases.length-1}), caption (название) и box_2d [ymin,xmin,ymax,xmax] (0..1000) СТРОГО вокруг самой схемы с подписью (БЕЗ окружающего текста!). Вставляй [[FIG_0]], [[FIG_1]] в нужное место full_markdown.`;
+async function processSingleItem(item, detail, model, msgEl){
+  const ext = item.name.toLowerCase().split(".").pop();
+  const { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf } = await extractBufferContent(item.name, item.buf);
 
-    const prompt = `Ты — опытный преподаватель. Составь структурированный конспект по файлу "${file.name}" на русском языке.
+  let finalImages = images.map(im => ({ ...im }));
+  if (!finalImages.length && pageCanvases.length) {
+    msgEl.textContent = `✂️ ${item.name}: вырезаю схемы и графики со страниц PDF...`;
+    finalImages = await detectPdfFigures(pageCanvases, model, msgEl);
+  }
+
+  msgEl.textContent = `✨ ${item.name}: составляю конспект и карточки...`;
+  const styles = {
+    short:"Сделай сжатый конспект: ключевые определения, формулы и выводы.",
+    standard:"Сделай чёткий учебный конспект с разделами ###, списками, формулами и таблицами.",
+    detailed:"Сделай подробный учебный разбор с выводами формул, таблицами и примерами."
+  };
+  const figHint = finalImages.length
+    ? `К материалу приложены схемы: ${finalImages.map((im,i)=>`[[FIG_${i}]] (${im.name})`).join(", ")}. Вставляй маркер [[FIG_номер]] в нужное место full_markdown и поясняй, что на схеме.`
+    : "";
+
+  const prompt = `Ты — опытный преподаватель. Составь структурированный конспект по файлу "${item.name}" на русском языке.
 1. title: короткое понятное название темы.
 2. full_markdown: ${styles[detail]} Используй ###, списки, **жирный**, Markdown-таблицы (без переносов строк внутри ячеек!) и теги:
    - [def]**Термин** — определение.[/def]
@@ -588,54 +766,74 @@ async function processFile(){
 4. key_terms: 5–10 терминов с определениями.
 5. flashcards: 8–12 блиц-карточек (вопрос и ответ, формулы в LaTeX).`;
 
-    const schema = {
-      type:"OBJECT",
-      properties:{
-        title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
-        key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
-        flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}},
-        cropped_figures:{type:"ARRAY",items:{type:"OBJECT",properties:{page_index:{type:"INTEGER"},caption:{type:"STRING"},box_2d:{type:"ARRAY",items:{type:"INTEGER"}}},required:["page_index","caption","box_2d"]}}
-      },
-      required:["title","full_markdown","short_markdown","key_terms","flashcards"]
-    };
+  const schema = {
+    type:"OBJECT",
+    properties:{
+      title:{type:"STRING"}, full_markdown:{type:"STRING"}, short_markdown:{type:"STRING"},
+      key_terms:{type:"ARRAY",items:{type:"OBJECT",properties:{term:{type:"STRING"},definition:{type:"STRING"}},required:["term","definition"]}},
+      flashcards:{type:"ARRAY",items:{type:"OBJECT",properties:{question:{type:"STRING"},answer:{type:"STRING"}},required:["question","answer"]}}
+    },
+    required:["title","full_markdown","short_markdown","key_terms","flashcards"]
+  };
 
-    let parts = [];
-    if (directMime) {
-      parts = [{ inlineData: { mimeType: directMime, data: bufToB64(directBuf) } }, { text: prompt }];
-    } else if (pdfBuf && text.trim().length < 80 && !pageCanvases.length) {
-      parts = [{ inlineData: { mimeType: "application/pdf", data: bufToB64(pdfBuf) } }, { text: prompt }];
-    } else {
-      if (text.trim()) parts.push({ text: prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0,250000) });
-      else parts.push({ text: prompt });
-      for (const im of images.filter(x=>x.mimeType!=="image/svg+xml").slice(0,6)) parts.push({ inlineData:{mimeType:im.mimeType,data:im.base64} });
-      for (const pc of pageCanvases) parts.push({ inlineData:{mimeType:pc.mimeType,data:pc.base64} });
+  let parts = [];
+  if (directMime) {
+    parts = [{ inlineData: { mimeType: directMime, data: bufToB64(directBuf) } }, { text: prompt }];
+  } else if (pdfBuf && text.trim().length < 80 && !pageCanvases.length) {
+    parts = [{ inlineData: { mimeType: "application/pdf", data: bufToB64(pdfBuf) } }, { text: prompt }];
+  } else {
+    parts.push({ text: text.trim() ? prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0,250000) : prompt });
+    for (const im of finalImages.filter(x=>x.mimeType!=="image/svg+xml").slice(0,8)) {
+      parts.push({ inlineData: { mimeType: im.mimeType, data: im.base64 } });
     }
+  }
 
-    const ai = await callGemini(model, parts, schema);
+  const ai = await callGemini(model, parts, schema, msgEl);
+  const noteId = genId();
+  const rawNote = directMime ? `[Файл .${ext} прочитан напрямую через Gemini]` : (text.trim() ? text : "[Скан PDF: распознан через Gemini]");
+  await dbPut("notes", {
+    id:noteId, subject_id:curSubId, title:ai.title, filename:item.name, raw_text:rawNote,
+    full_md:ai.full_markdown, short_md:ai.short_markdown, tldr:ai.short_markdown,
+    key_terms:ai.key_terms||[], rate:"",
+    images:finalImages.map(im=>({ name:im.name, dataUrl:im.dataUrl })),
+    legacy_img_warn:legacyWarn, created_at:new Date().toISOString()
+  });
+  for (const c of (ai.flashcards||[])) {
+    await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
+  }
+  return noteId;
+}
 
-    let finalImages = images.map(im => ({ name: im.name, dataUrl: im.dataUrl }));
-    if (!finalImages.length && pageCanvases.length && Array.isArray(ai.cropped_figures)) {
-      for (const cf of ai.cropped_figures) {
-        const pc = pageCanvases[cf.page_index];
-        const cropped = pc ? cropBoxFromCanvas(pc.canvas, cf.box_2d) : null;
-        if (cropped) finalImages.push({ name: cf.caption || `Стр. ${pc.pageNum}`, dataUrl: cropped });
-      }
+async function runUploadQueue(){
+  if (!pendingQueue.length) {
+    const f = $("#fileInput").files[0];
+    if (!f) return alert("Сначала выбери файл или архив!");
+    await onFilesPicked();
+  }
+  const todo = pendingQueue.filter(x => x.checked);
+  if (!todo.length) return alert("Отметь хотя бы один файл!");
+
+  const btn=$("#upBtn"), msg=$("#upMsg"); btn.disabled=true; msg.classList.remove("hidden");
+  const detail=$("#detailLevel").value, model=$("#modelChoice").value;
+  let lastId = null, errs = [];
+
+  for (let i = 0; i < todo.length; i++) {
+    msg.textContent = `⏳ [${i+1} из ${todo.length}] Обрабатываю ${todo[i].name}...`;
+    try {
+      lastId = await processSingleItem(todo[i], detail, model, msg);
+      if (i < todo.length - 1) await new Promise(r => setTimeout(r, 1500));
+    } catch (e) {
+      errs.push(`${todo[i].name}: ${e.message}`);
     }
-
-    const noteId = genId();
-    const rawNote = directMime ? `[Файл .${ext} прочитан напрямую через Gemini]` : (text.trim() ? text : "[Скан PDF: распознан через Gemini]");
-    await dbPut("notes", {
-      id:noteId, subject_id:curSubId, title:ai.title, filename:file.name, raw_text:rawNote,
-      full_md:ai.full_markdown, short_md:ai.short_markdown, tldr:ai.short_markdown,
-      key_terms:ai.key_terms||[], rate:"", images:finalImages, legacy_img_warn:legacyWarn, created_at:new Date().toISOString()
-    });
-    for (const c of (ai.flashcards||[])) {
-      await dbPut("cards",{id:genId(),subject_id:curSubId,note_id:noteId,question:c.question,answer:c.answer,known:false,created_at:new Date().toISOString()});
-    }
-    curNoteId=noteId; noteMode="full"; await loadData(); show("qs");
-  } catch (e) {
-    msg.textContent = "❌ " + e.message;
-  } finally { btn.disabled=false; }
+  }
+  btn.disabled = false;
+  if (lastId) { curNoteId = lastId; noteMode = "full"; await loadData(); }
+  if (errs.length) {
+    msg.textContent = `⚠️ Готово с ошибками (${todo.length - errs.length}/${todo.length}): ` + errs.join("; ");
+  } else {
+    pendingQueue = [];
+    show("qs");
+  }
 }
 
 async function moreCards(noteId){
