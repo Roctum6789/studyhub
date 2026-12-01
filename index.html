@@ -2,10 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>StudyHub — Конспекты и карточки</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13,115 +13,306 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--line:#e3e6ee;--pri:#2563eb;--pri-soft:#e8efff;--def:#eaf2ff;--def-b:#2e75b6;--key:#e9f7ec;--key-b:#2f8f4e;--tip:#fff1e6;--tip-b:#d4691b;--bad:#e5484d;--mid:#f5a524;--good:#2fa36b;--none:#c7ccd8;--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#171e29;--text:#e6e9ef;--muted:#9aa3b5;--line:#2a3342;--pri:#6c9dff;--pri-soft:#1d2a44;--def:#16243a;--def-b:#5a9bdc;--key:#142a1d;--key-b:#4cbf73;--tip:#33220f;--tip-b:#f0954a;--none:#3a4456;--shadow:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f141c;--card:#171e29;--text:#e6e9ef;--muted:#9aa3b5;--line:#2a3342;--pri:#6c9dff;--pri-soft:#1d2a44;--def:#16243a;--def-b:#5a9bdc;--key:#142a1d;--key-b:#4cbf73;--tip:#33220f;--tip-b:#f0954a;--none:#3a4456;--shadow:none;color-scheme:dark}
-*{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;overflow-x:hidden}
-body{background:var(--bg);color:var(--text);font:15px/1.55 "IBM Plex Sans",sans-serif;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;cursor:pointer}input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;max-width:100%}
-header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);width:100%}
-.bar{max-width:1100px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:8px}
-.logo{font-weight:800;font-size:17px}.logo span{color:var(--pri)}.logo small{font-size:10px;color:var(--muted);margin-left:3px}
-.sub-pick{display:flex;align-items:center;gap:4px;margin-left:4px}.sub-pick select{width:auto;max-width:130px;padding:4px 8px;font-size:13px;font-weight:600;border-radius:99px;background:var(--card)}
-.sub-pick .mini-btn{border:1px solid var(--line);background:var(--card);border-radius:99px;width:26px;height:26px;display:grid;place-items:center;font-weight:700}
-nav.tabs{display:flex;gap:2px;margin-left:auto}
-nav.tabs button{border:0;background:transparent;padding:6px 9px;border-radius:8px;font-weight:600;color:var(--muted);font-size:13px}
-nav.tabs button.on{background:var(--pri-soft);color:var(--pri)}.theme{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px}
-main{max-width:1100px;margin:0 auto;padding:12px 10px 76px;width:100%;max-width:100%;overflow-x:hidden}
-.view{display:none}.view.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px;margin-bottom:10px;width:100%;max-width:100%;overflow:hidden}
-h1{font-size:20px;margin:0 0 4px;word-break:break-word}h2{font-size:17px;margin:14px 0 6px}h3{font-size:15px;margin:12px 0 6px;color:var(--pri)}
-.muted{color:var(--muted)}.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--pri-soft);color:var(--pri)}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px;white-space:nowrap}
-.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.bad{border-color:var(--bad);color:var(--bad)}.btn.ok{background:rgba(34,197,94,.16);border-color:var(--good);color:var(--good)}
-.qwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;align-items:start;width:100%;max-width:100%}
-aside{position:sticky;top:56px;max-height:calc(100vh - 70px);overflow:auto;padding:8px}
-aside .lec{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:8px 4px 3px}
-aside .sbox{margin-bottom:6px;padding:5px 8px;font-size:13px;width:100%}
-.qbtn{display:flex;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:5px 7px;border-radius:7px;font-size:13.5px}
-.qbtn:hover{background:var(--bg)}.qbtn.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
-.qbtn .n{font-family:monospace;flex:none;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:11.5px;font-weight:700;background:var(--bg);border:2px solid var(--none)}
+:root{
+  --bg:#f5f7fb;--card:#ffffff;--text:#1b2230;--muted:#646e82;--line:#e2e6ef;
+  --pri:#2563eb;--pri-soft:#e8efff;--def:#eaf2ff;--def-b:#2e75b6;
+  --key:#e9f7ec;--key-b:#2f8f4e;--tip:#fff1e6;--tip-b:#d4691b;
+  --bad:#e5484d;--mid:#f5a524;--good:#2fa36b;--none:#c7ccd8;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+  --hdr-h:50px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131b;--card:#161d28;--text:#e6e9ef;--muted:#97a1b4;--line:#283142;
+    --pri:#6c9dff;--pri-soft:#1c2942;--def:#152238;--def-b:#5a9bdc;
+    --key:#13281b;--key-b:#4cbf73;--tip:#31200f;--tip-b:#f0954a;
+    --none:#394356;--shadow:none;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e131b;--card:#161d28;--text:#e6e9ef;--muted:#97a1b4;--line:#283142;
+  --pri:#6c9dff;--pri-soft:#1c2942;--def:#152238;--def-b:#5a9bdc;
+  --key:#13281b;--key-b:#4cbf73;--tip:#31200f;--tip-b:#f0954a;
+  --none:#394356;--shadow:none;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:clip}
+body{
+  background:var(--bg);color:var(--text);
+  font:15.5px/1.65 "IBM Plex Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+input,select,textarea{
+  font:inherit;color:var(--text);background:var(--bg);
+  border:1px solid var(--line);border-radius:9px;padding:8px 11px;
+  width:100%;max-width:100%;min-width:0;
+}
+code{
+  background:var(--bg);border:1px solid var(--line);border-radius:5px;
+  padding:1px 5px;font-family:"IBM Plex Mono",monospace;font-size:.87em;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+pre{
+  max-width:100%;overflow-x:auto;background:var(--bg);border:1px solid var(--line);
+  border-radius:9px;padding:10px 12px;font-family:"IBM Plex Mono",monospace;font-size:13px;
+}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);width:100%}
+.bar{max-width:1120px;margin:0 auto;height:var(--hdr-h);padding:0 12px;display:flex;align-items:center;gap:8px;min-width:0}
+.logo{font-weight:800;font-size:17px;white-space:nowrap;flex:none}
+.logo span{color:var(--pri)}.logo small{font-size:10px;color:var(--muted);margin-left:4px;font-weight:600}
+.sub-pick{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto}
+.sub-pick select{width:auto;max-width:190px;padding:5px 10px;font-size:13px;font-weight:600;border-radius:99px;background:var(--card)}
+.sub-pick .mini-btn{border:1px solid var(--line);background:var(--card);border-radius:99px;width:28px;height:28px;display:grid;place-items:center;font-weight:700;flex:none}
+
+nav.tabs{display:flex;gap:3px;margin-left:auto}
+nav.tabs button{border:0;background:transparent;padding:7px 11px;border-radius:8px;font-weight:600;color:var(--muted);font-size:13.5px;white-space:nowrap}
+nav.tabs button.on{background:var(--pri-soft);color:var(--pri)}
+.theme{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 9px;flex:none}
+
+main{max-width:1120px;margin:0 auto;padding:14px 12px 84px;width:100%;max-width:100%}
+.view{display:none;min-width:0}.view.on{display:block}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  box-shadow:var(--shadow);padding:16px;margin-bottom:12px;
+  width:100%;max-width:100%;min-width:0;
+}
+h1{font-size:21px;line-height:1.3;margin:0 0 6px;overflow-wrap:anywhere;word-break:break-word}
+h2{font-size:18px;line-height:1.35;margin:16px 0 8px;overflow-wrap:anywhere}
+h3{font-size:15.5px;line-height:1.35;margin:14px 0 6px;color:var(--pri);overflow-wrap:anywhere}
+h4{font-size:14.5px;margin:10px 0 4px;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--pri-soft);color:var(--pri);max-width:100%;overflow-wrap:anywhere}
+
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 12px;font-weight:600;font-size:13.5px;white-space:nowrap;transition:opacity .15s}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.ok{background:rgba(47,163,107,.15);border-color:var(--good);color:var(--good)}
+
+.qwrap{display:grid;grid-template-columns:265px minmax(0,1fr);gap:14px;align-items:start;width:100%;max-width:100%}
+.qwrap > *{min-width:0;max-width:100%}
+
+aside{position:sticky;top:calc(var(--hdr-h) + 10px);max-height:calc(100vh - var(--hdr-h) - 24px);overflow-y:auto;padding:10px}
+aside .lec{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700;margin:10px 4px 4px}
+aside .sbox{margin-bottom:8px;padding:7px 10px;font-size:13.5px;width:100%}
+#sideBtns{display:flex;flex-direction:column;gap:2px}
+.mob-bar{display:none}
+.qbtn{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:6px 8px;border-radius:8px;font-size:13.5px;line-height:1.35}
+.qbtn:hover{background:var(--bg)}
+.qbtn.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
+.qbtn .t{overflow-wrap:anywhere;word-break:break-word}
+.qbtn .n{
+  font-family:"IBM Plex Mono",monospace;flex:none;width:24px;height:24px;border-radius:6px;
+  display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bg);border:2px solid var(--none);
+}
 .dot-bad{border-color:var(--bad)!important}.dot-mid{border-color:var(--mid)!important}.dot-good{border-color:var(--good)!important}
-.qhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start;width:100%}
-.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:2px;overflow-x:auto;max-width:100%}
-.seg button{border:0;background:transparent;border-radius:7px;padding:5px 9px;font-weight:600;font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;width:100%;min-width:0}
+.qhead > div:first-child{min-width:0;max-width:100%;flex:1 1 260px}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.seg button{border:0;background:transparent;border-radius:7px;padding:6px 10px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
 .seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
-.tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px;align-items:center;width:100%}
-.rate{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.rate button{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:4px 9px;font-size:12.5px;font-weight:600}
-.rate button.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}.rate button.on.mid{background:var(--mid);border-color:var(--mid);color:#fff}.rate button.on.good{background:var(--good);border-color:var(--good);color:#fff}
-.content{position:relative;margin-top:10px;width:100%;max-width:100%}.content.quiz .body{filter:blur(8px);user-select:none;pointer-events:none}
-.veil{display:none;position:absolute;inset:0;z-index:5;justify-content:center;align-items:flex-start;padding-top:30px}.content.quiz .veil{display:flex}.veil .card{max-width:380px;text-align:center}
-.body{overflow-wrap:anywhere;word-break:break-word;font-size:14.5px;width:100%;max-width:100%}.body p{margin:6px 0}.body ul,.body ol{padding-left:18px;margin:6px 0}.body li{margin:2px 0}
-.def,.key,.tip{border-left:4px solid;border-radius:8px;padding:8px 11px;margin:8px 0;font-size:14px;width:100%;max-width:100%;overflow-x:auto}
-.def{background:var(--def);border-color:var(--def-b)}.key{background:var(--key);border-color:var(--key-b)}.tip{background:var(--tip);border-color:var(--tip-b)}
-.key>span,.tip>span{display:block;font-size:11px;text-transform:uppercase;font-weight:800;margin-bottom:2px}
-figure{margin:10px auto;text-align:center;width:100%;max-width:100%}
-figure img{max-width:100%;width:auto;height:auto;max-height:300px;background:#fff;border-radius:8px;padding:4px;border:1px solid var(--line);cursor:zoom-in;display:inline-block}
-figcaption{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.fig-del{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:5px;padding:1px 6px;font-size:11px}
-.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:6px;width:100%}
-.term{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}.term b{color:var(--pri);display:block;margin-bottom:2px}
-.tw{width:100%;max-width:100%;overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{background:var(--pri-soft)}
-.pager{display:flex;justify-content:space-between;gap:6px;margin-top:14px;width:100%}
-.f-card{background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--pri);border-radius:12px;min-height:150px;padding:16px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;user-select:none;margin:10px 0;width:100%;max-width:100%}
-.f-lbl{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}.f-txt{font-size:15.5px;font-weight:600;max-width:100%;overflow-x:auto}
-.c-grp{font-size:11.5px;text-transform:uppercase;color:var(--pri);font-weight:700;margin:10px 0 3px;padding-bottom:2px;border-bottom:1px solid var(--line)}
-.c-row{border-bottom:1px dashed var(--line);padding:7px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:13.5px;width:100%}
-.exam{max-width:780px;margin:0 auto;width:100%}.ticket{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;width:100%}.ticket .card{border-top:4px solid var(--pri);margin-bottom:0}
-.timer{font-family:monospace;font-size:38px;font-weight:600;text-align:center}.timer.over{color:var(--bad)}
-.opts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:6px 0}.opts label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);font-size:13px;max-width:100%}.opts input{width:auto}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;width:100%}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-bottom:8px;background:var(--bg);width:100%}
-.q-list{max-height:200px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:8px;background:var(--bg);width:100%}
-.q-item{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px;word-break:break-all}
-.raw{white-space:pre-wrap;font-size:12.5px;background:var(--bg);padding:10px;border-radius:8px;max-height:340px;overflow-y:auto;border:1px solid var(--line);width:100%;max-width:100%}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99;padding:10px}.modal.on{display:flex}
-.modal img{max-width:100%;max-height:90vh;border-radius:8px;background:#fff;padding:4px}.hidden{display:none!important}
-nav.tabs svg{display:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7}
+
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px;align-items:center;width:100%}
+.rate{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600}
+.rate button.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.rate button.on.mid{background:var(--mid);border-color:var(--mid);color:#fff}
+.rate button.on.good{background:var(--good);border-color:var(--good);color:#fff}
+
+.content{position:relative;margin-top:12px;width:100%;max-width:100%;min-width:0}
+.content.quiz .body{filter:blur(8px);user-select:none;pointer-events:none}
+.veil{display:none;position:absolute;inset:0;z-index:5;justify-content:center;align-items:flex-start;padding:24px 8px}
+.content.quiz .veil{display:flex}
+.veil .card{max-width:380px;text-align:center}
+
+.body{
+  overflow-wrap:anywhere;word-break:break-word;
+  font-size:15.5px;line-height:1.68;width:100%;max-width:100%;min-width:0;
+}
+.body p{margin:8px 0}
+.body ul,.body ol{padding-left:20px;margin:8px 0}
+.body li{margin:4px 0}
+
+/* KaTeX overflow fix */
+.katex-display{
+  display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;
+  padding:8px 4px;margin:10px 0;-webkit-overflow-scrolling:touch;text-align:center;
+}
+.katex-display > .katex{display:inline-block;white-space:nowrap;max-width:none}
+.body .katex:not(.katex-display .katex){white-space:normal;word-break:break-word;max-width:100%}
+.katex-display::-webkit-scrollbar{height:4px}
+.katex-display::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+.def,.key,.tip{
+  border-left:4px solid;border-radius:9px;padding:10px 13px;margin:10px 0;
+  font-size:14.5px;line-height:1.6;width:100%;max-width:100%;min-width:0;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+.def{background:var(--def);border-color:var(--def-b)}
+.key{background:var(--key);border-color:var(--key-b)}
+.tip{background:var(--tip);border-color:var(--tip-b)}
+.key>span,.tip>span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:800;margin-bottom:3px}
+
+figure{margin:12px auto;text-align:center;width:100%;max-width:100%}
+figure img{max-width:100%;width:auto;height:auto;max-height:360px;background:#fff;border-radius:10px;padding:4px;border:1px solid var(--line);cursor:zoom-in;display:inline-block}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:5px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fig-del{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:6px;padding:2px 8px;font-size:11.5px}
+
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px;width:100%}
+.term{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.term b{color:var(--pri);display:block;margin-bottom:3px}
+
+.tw{width:100%;max-width:100%;overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:340px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--pri-soft);font-weight:700}
+
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);width:100%}
+.pager .btn{overflow:hidden;text-overflow:ellipsis;max-width:48%}
+
+.f-stage{width:100%;max-width:100%}
+.f-card{
+  background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--pri);border-radius:14px;
+  min-height:185px;padding:22px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;cursor:pointer;user-select:none;margin:12px 0;width:100%;max-width:100%;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+.f-lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.f-txt{font-size:16.5px;font-weight:600;line-height:1.5;max-width:100%;overflow-x:auto}
+.f-ctrl{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.f-ctrl .btn{flex:1;max-width:160px;text-align:center;padding:9px 12px}
+
+.c-grp{font-size:12px;text-transform:uppercase;color:var(--pri);font-weight:700;margin:14px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.c-row{border-bottom:1px dashed var(--line);padding:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-size:14px;width:100%;min-width:0}
+.c-row > div{min-width:0;flex:1;overflow-wrap:anywhere;word-break:break-word}
+
+.exam{max-width:780px;margin:0 auto;width:100%;min-width:0}
+.ticket{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;width:100%}
+.ticket .card{border-top:4px solid var(--pri);margin-bottom:0}
+.ticket .num{font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--pri);margin-bottom:4px}
+.ticket .tt{font-size:15.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.timer{font-family:"IBM Plex Mono",monospace;font-size:38px;font-weight:600;text-align:center;letter-spacing:1px}
+.timer.over{color:var(--bad)}
+
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0}
+.opts label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--card);font-size:13.5px;max-width:100%;cursor:pointer}
+.opts input{width:auto}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;width:100%}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:20px 14px;text-align:center;margin-bottom:12px;background:var(--bg);width:100%;transition:border-color .15s}
+.drop.over{border-color:var(--pri);background:var(--pri-soft)}
+.q-list{max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin-bottom:10px;background:var(--bg);width:100%}
+.q-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px;word-break:break-word}
+.q-item input{width:auto;flex:none}
+.raw{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-size:13px;line-height:1.55;background:var(--bg);padding:12px;border-radius:10px;max-height:420px;overflow-y:auto;border:1px solid var(--line);width:100%;max-width:100%}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:14px}
+.modal.on{display:flex}
+.modal img{max-width:100%;max-height:88vh;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
+.modal-close{position:fixed;top:14px;right:14px;width:38px;height:38px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font-size:18px;display:grid;place-items:center}
+.hidden{display:none!important}
+
+nav.tabs svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 
 @media (max-width:768px){
-  header{background:var(--bg)}.bar{gap:6px;flex-wrap:nowrap;padding:6px 10px}.logo{font-size:15px}.logo small{display:none}.sub-pick select{max-width:95px;font-size:12px}
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;flex-wrap:nowrap;background:var(--card);border-top:1px solid var(--line);padding:2px}
-  nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 1px;font-size:10px;gap:2px}
-  nav.tabs button.on{background:transparent}nav.tabs button.on svg{background:var(--pri-soft);border-radius:99px;padding:2px 7px;box-sizing:content-box}
+  :root{--hdr-h:48px}
+  .bar{gap:6px;padding:0 10px}
+  .logo{font-size:15px}.logo small{display:none}
+  .sub-pick{flex:1;min-width:0}
+  .sub-pick select{width:100%;max-width:165px;font-size:12.5px;padding:4px 8px}
+
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;
+    background:var(--card);border-top:1px solid var(--line);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+  }
+  nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;font-size:10.5px;gap:2px}
+  nav.tabs button.on{background:transparent}
+  nav.tabs button.on svg{background:var(--pri-soft);border-radius:99px;padding:3px 10px;box-sizing:content-box}
   nav.tabs svg{display:block}
-  main{padding:8px 6px 72px;width:100%;max-width:100%}.card{padding:12px;border-radius:10px}h1{font-size:18px}
-  .qwrap{grid-template-columns:1fr;gap:8px;width:100%;max-width:100%}
-  aside{position:sticky;top:45px;z-index:15;max-height:none;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:8px;-webkit-overflow-scrolling:touch;width:100%;max-width:100%}
-  aside::-webkit-scrollbar{display:none}aside .lec,aside .sbox,.qbtn .t{display:none}.qbtn{flex:none;width:auto;padding:0}
-  .qbtn .n{width:32px;height:32px;border-radius:7px;font-size:13px}.qbtn.on .n{background:var(--pri);color:#fff}.qbtn.on{background:transparent}
-  .seg{display:flex;width:100%}.seg button{flex:1;padding:5px 4px;font-size:11.5px}
-  .tools{gap:4px;width:100%}.btn{padding:5px 9px;font-size:12px}.tools>.btn{width:100%}.rate{width:100%}.rate button{flex:1;padding:5px 2px;font-size:11px}
-  .pager{flex-direction:column;width:100%}.pager .btn{width:100%;text-align:left}.ticket,.grid2{grid-template-columns:1fr;width:100%}.timer{font-size:32px}
+
+  main{padding:10px 8px calc(76px + env(safe-area-inset-bottom))}
+  .card{padding:13px 12px;border-radius:12px;margin-bottom:10px}
+  h1{font-size:18.5px}
+  h2{font-size:16.5px}
+  .body{font-size:15px;line-height:1.65}
+
+  .qwrap{grid-template-columns:minmax(0,1fr);gap:8px}
+
+  /* Мобильная панель навигации по вопросам */
+  aside{
+    position:sticky;top:var(--hdr-h);z-index:20;max-height:none;
+    padding:7px 8px;border-radius:11px;display:flex;flex-direction:column;gap:8px;
+  }
+  aside.mob-closed{flex-direction:row;align-items:center;gap:6px;overflow:hidden}
+  aside.mob-closed .sbox,aside.mob-closed .lec,aside.mob-closed .qbtn .t{display:none}
+  aside.mob-closed #sideBtns{
+    display:flex;flex-direction:row;gap:5px;overflow-x:auto;flex:1;min-width:0;
+    padding:1px 0;-webkit-overflow-scrolling:touch;
+  }
+  aside.mob-closed #sideBtns::-webkit-scrollbar{display:none}
+  aside.mob-closed .qbtn{flex:none;width:auto;padding:0}
+  aside.mob-closed .qbtn .n{width:34px;height:34px;border-radius:8px;font-size:13px}
+  aside.mob-closed .qbtn.on{background:transparent}
+  aside.mob-closed .qbtn.on .n{background:var(--pri);color:#fff}
+
+  aside.mob-open{max-height:70vh;overflow-y:auto}
+  .mob-bar{display:flex;align-items:center;gap:6px;flex:none}
+  aside.mob-open .mob-bar{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .mob-toggle{
+    border:1px solid var(--line);background:var(--bg);border-radius:8px;
+    padding:6px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;
+  }
+  aside.mob-open .mob-toggle{background:var(--pri-soft);color:var(--pri);border-color:var(--pri)}
+
+  .qhead{gap:8px}
+  .seg{display:flex;width:100%}
+  .seg button{flex:1;padding:6px 6px;font-size:12px}
+  .tools{gap:6px}
+  .tools > .btn{flex:1 1 auto;text-align:center}
+  .rate{width:100%}
+  .rate button{flex:1;padding:7px 4px;font-size:12px;text-align:center}
+
+  .pager{flex-direction:column;gap:8px}
+  .pager .btn{max-width:100%;width:100%;text-align:left;white-space:normal}
+  .ticket,.grid2,.terms{grid-template-columns:1fr}
+  .timer{font-size:32px}
+  .f-card{min-height:165px;padding:18px 14px}
+  .f-txt{font-size:15.5px}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <div class="logo">Study<span>Hub</span><small>v4.6</small></div>
+    <div class="logo">Study<span>Hub</span><small>v4.7</small></div>
     <div class="sub-pick">
       <select id="subSelect" title="Предмет"></select>
-      <button class="mini-btn" onclick="quickAddSubject()" title="Новый">+</button>
+      <button class="mini-btn" onclick="quickAddSubject()" title="Новый предмет">+</button>
     </div>
     <nav class="tabs">
       <button data-v="qs"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Конспекты</span></button>
       <button data-v="exam"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>Билет</span></button>
       <button data-v="upload"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Загрузить</span></button>
-      <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ещё</span></button>
+      <button data-v="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Ещё</span></button>
     </nav>
     <button class="theme" id="themeBtn" title="Тема">◐</button>
   </div>
 </header>
 <main>
-  <section class="view" id="v-qs"><div class="qwrap"><aside class="card" id="side"></aside><div><div class="card" id="qcard"></div></div></div></section>
+  <section class="view" id="v-qs"><div class="qwrap"><aside class="card mob-closed" id="side"></aside><div><div class="card" id="qcard"></div></div></div></section>
   <section class="view" id="v-exam"><div class="exam" id="exam"></div></section>
   <section class="view" id="v-upload"></section>
   <section class="view" id="v-set"></section>
 </main>
-<div class="modal" id="imgModal" onclick="this.classList.remove('on')"><img id="imgModalPic" src="" alt=""></div>
+<div class="modal" id="imgModal" onclick="this.classList.remove('on')">
+  <button class="modal-close" aria-label="Закрыть">✕</button>
+  <img id="imgModalPic" src="" alt="" onclick="event.stopPropagation()">
+</div>
 
 <script>
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -139,9 +330,12 @@ const store = {
   set(k, v){ try { localStorage.setItem("sh_" + k, JSON.stringify(v)); } catch {} }
 };
 
+const savedTheme = store.get("theme", null);
+if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme;
+
 let subjects=[], allNotes=[], allCards=[], curSubId=store.get("curSubId",null), curNoteId=store.get("curNoteId",null);
 let noteMode=store.get("noteMode","full"), curView=store.get("view","qs"), quiz=false, cardsScope="note", studyIdx=0, flipped=false, onlyUnknown=false;
-let searchQuery="", pendingQueue=[], examState=null, timerId=null, libArchMod=null;
+let searchQuery="", pendingQueue=[], examState=null, timerId=null, libArchMod=null, mobileListOpen=false;
 if (!["qs","exam","upload","set"].includes(curView)) curView = "qs";
 
 let sbClient = null, sbUser = null;
@@ -159,6 +353,7 @@ $("#themeBtn").onclick = () => {
   document.documentElement.dataset.theme = nxt; store.set("theme", nxt);
 };
 
+/* ---------- База данных (IndexedDB + Supabase) ---------- */
 function openDb(){
   return new Promise((res,rej)=>{
     const r = indexedDB.open(DB_NAME,1);
@@ -218,7 +413,7 @@ async function loadData(){
   }
   const sel = $("#subSelect");
   sel.innerHTML = subjects.map(s => `<option value="${s.id}" ${s.id===curSubId?"selected":""}>${esc(s.name)}</option>`).join("");
-  sel.onchange = () => { curSubId = sel.value; store.set("curSubId", curSubId); curNoteId = null; quiz = false; examState = null; renderCurrentView(); };
+  sel.onchange = () => { curSubId = sel.value; store.set("curSubId", curSubId); curNoteId = null; quiz = false; examState = null; mobileListOpen = false; renderCurrentView(); };
   renderCurrentView();
 }
 
@@ -230,10 +425,301 @@ async function quickAddSubject(){
   await loadData();
 }
 
+/* ---------- Утилиты кодирования и Gemini API ---------- */
+function bufToB64(buf){
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function shrinkImageDataUrl(dataUrl, maxDim = 1400){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (!w || !h || (w <= maxDim && h <= maxDim && dataUrl.length < 450000)) { resolve(dataUrl); return; }
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w * scale));
+      c.height = Math.max(1, Math.round(h * scale));
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+async function callGemini(model, parts, schema, msgEl){
+  const apiKey = (localStorage.getItem("sh_gemini_key") || "").trim();
+  if (!apiKey) throw new Error("Не задан ключ Gemini API. Открой вкладку «Ещё» и сохрани ключ.");
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    contents: [{ role: "user", parts }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+  };
+  if (schema) body.generationConfig.responseSchema = schema;
+
+  let res, data;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    data = await res.json().catch(() => ({}));
+    if (res.status === 429 && attempt === 0) {
+      if (msgEl) msgEl.textContent = "⏳ Лимит запросов Gemini, жду 4 сек...";
+      await new Promise(r => setTimeout(r, 4000));
+      continue;
+    }
+    break;
+  }
+
+  if (!res.ok) {
+    const errTxt = data?.error?.message || `HTTP ${res.status}`;
+    throw new Error(`Gemini API: ${errTxt}`);
+  }
+  const cand = data?.candidates?.[0];
+  if (!cand) throw new Error("Gemini вернул пустой ответ.");
+  const rawTxt = (cand.content?.parts || []).map(p => p.text || "").join("").trim();
+  if (!rawTxt) throw new Error("Gemini не вернул JSON-текст.");
+
+  const cleaned = rawTxt.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error("Не удалось разобрать JSON-ответ от ИИ.");
+  }
+}
+
+/* ---------- Парсеры файлов (PDF, DOCX, PPTX, ODT/ODP, TXT/MD) ---------- */
+async function extractBufferContent(filename, buf){
+  const ext = filename.toLowerCase().split(".").pop();
+  let text = "", images = [], legacyWarn = false, pdfBuf = null, pageCanvases = [], directMime = null, directBuf = null;
+
+  if (ext === "txt" || ext === "md") {
+    text = new TextDecoder("utf-8").decode(buf);
+    return { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf };
+  }
+
+  if (ext === "pdf") {
+    pdfBuf = buf;
+    if (!window.pdfjsLib) throw new Error("Библиотека PDF.js не загрузилась.");
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
+    const textPages = [];
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      const pageTxt = tc.items.map(it => it.str + (it.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " ").trim();
+      if (pageTxt) textPages.push(`--- Стр. ${p} ---\n${pageTxt}`);
+
+      let hasGraphics = pageTxt.length < 100;
+      if (!hasGraphics) {
+        try {
+          const ops = await page.getOperatorList();
+          hasGraphics = ops.fnArray.some(fn =>
+            fn === pdfjsLib.OPS.paintImageXObject ||
+            fn === pdfjsLib.OPS.paintInlineImageXObject ||
+            fn === pdfjsLib.OPS.paintImageMaskXObject
+          );
+        } catch {}
+      }
+
+      if (hasGraphics && pageCanvases.length < 16) {
+        const vp0 = page.getViewport({ scale: 1 });
+        const scale = Math.min(1.6, 1300 / Math.max(vp0.width, vp0.height, 1));
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        pageCanvases.push({
+          pageNum: p, canvas, dataUrl,
+          mimeType: "image/jpeg", base64: dataUrl.split(",")[1]
+        });
+      }
+    }
+    text = textPages.join("\n\n");
+    return { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf };
+  }
+
+  if (ext === "docx") {
+    if (!window.mammoth) throw new Error("Библиотека Mammoth не загрузилась.");
+    const res = await mammoth.convertToHtml({ arrayBuffer: buf });
+    const doc = new DOMParser().parseFromString(res.value || "", "text/html");
+    const imgEls = Array.from(doc.querySelectorAll("img"));
+    for (let i = 0; i < imgEls.length && images.length < 16; i++) {
+      const src = imgEls[i].getAttribute("src") || "";
+      const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!m) continue;
+      let mimeType = m[1].toLowerCase();
+      if (mimeType.includes("wmf") || mimeType.includes("emf") || mimeType.includes("tiff")) continue;
+      const smallUrl = await shrinkImageDataUrl(src, 1400);
+      const sm = smallUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (sm) {
+        const idx = images.length;
+        images.push({ name: `Иллюстрация ${idx + 1}`, mimeType: sm[1], base64: sm[2], dataUrl: smallUrl });
+        imgEls[i].replaceWith(doc.createTextNode(` [[FIG_${idx}]] `));
+      }
+    }
+    const lines = [];
+    for (const el of doc.body.children) {
+      const tag = el.tagName.toLowerCase();
+      if (tag === "table") {
+        const rows = Array.from(el.querySelectorAll("tr")).map(tr =>
+          "| " + Array.from(tr.children).map(td => td.textContent.trim().replace(/\s+/g, " ")).join(" | ") + " |"
+        );
+        if (rows.length) lines.push(rows.join("\n"));
+      } else if (tag === "ul" || tag === "ol") {
+        Array.from(el.querySelectorAll("li")).forEach(li => lines.push("- " + li.textContent.trim()));
+      } else if (/^h[1-6]$/.test(tag)) {
+        lines.push("\n### " + el.textContent.trim());
+      } else {
+        const t = el.textContent.trim();
+        if (t) lines.push(t);
+      }
+    }
+    text = lines.join("\n") || doc.body.textContent || "";
+    return { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf };
+  }
+
+  if (ext === "pptx") {
+    const zip = await JSZip.loadAsync(buf);
+    const slideFiles = Object.keys(zip.files)
+      .filter(p => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
+      .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+    const slideTexts = [];
+    for (const sf of slideFiles) {
+      const num = sf.match(/\d+/)[0];
+      const xml = await zip.files[sf].async("string");
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      const paras = Array.from(doc.getElementsByTagName("a:p")).map(p =>
+        Array.from(p.getElementsByTagName("a:t")).map(t => t.textContent).join("").trim()
+      ).filter(Boolean);
+      if (paras.length) slideTexts.push(`--- Слайд ${num} ---\n${paras.join("\n")}`);
+    }
+    text = slideTexts.join("\n\n");
+
+    const mediaFiles = Object.keys(zip.files).filter(p => /^ppt\/media\/.+\.(png|jpe?g|gif|webp)$/i.test(p)).sort();
+    for (const mf of mediaFiles.slice(0, 14)) {
+      const mExt = mf.toLowerCase().split(".").pop();
+      const mime = mExt === "jpg" || mExt === "jpeg" ? "image/jpeg" : `image/${mExt}`;
+      const b64 = bufToB64(await zip.files[mf].async("uint8array"));
+      const smallUrl = await shrinkImageDataUrl(`data:${mime};base64,${b64}`, 1400);
+      const sm = smallUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (sm) images.push({ name: mf.split("/").pop(), mimeType: sm[1], base64: sm[2], dataUrl: smallUrl });
+    }
+    return { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf };
+  }
+
+  if (ext === "odt" || ext === "odp") {
+    const zip = await JSZip.loadAsync(buf);
+    if (zip.files["content.xml"]) {
+      const xml = await zip.files["content.xml"].async("string");
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      const nodes = doc.querySelectorAll("h, p, list-item");
+      text = Array.from(nodes).map(n => n.textContent.trim()).filter(Boolean).join("\n");
+    }
+    const pics = Object.keys(zip.files).filter(p => /^Pictures\/.+\.(png|jpe?g|gif|webp)$/i.test(p)).sort();
+    for (const pf of pics.slice(0, 14)) {
+      const pExt = pf.toLowerCase().split(".").pop();
+      const mime = pExt === "jpg" || pExt === "jpeg" ? "image/jpeg" : `image/${pExt}`;
+      const b64 = bufToB64(await zip.files[pf].async("uint8array"));
+      const smallUrl = await shrinkImageDataUrl(`data:${mime};base64,${b64}`, 1400);
+      const sm = smallUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (sm) images.push({ name: pf.split("/").pop(), mimeType: sm[1], base64: sm[2], dataUrl: smallUrl });
+    }
+    return { text, images, legacyWarn, pdfBuf, pageCanvases, directMime, directBuf };
+  }
+
+  if (ext === "doc" || ext === "ppt") {
+    legacyWarn = true;
+    throw new Error(`Устаревший бинарный формат .${ext} не читается в браузере. Пересохрани файл в .docx, .pptx или .pdf.`);
+  }
+
+  throw new Error(`Формат .${ext} не поддерживается.`);
+}
+
+async function detectPdfFigures(pageCanvases, model, msgEl){
+  const out = [];
+  const schema = {
+    type: "OBJECT",
+    properties: {
+      figures: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          properties: {
+            page: { type: "INTEGER" },
+            name: { type: "STRING" },
+            box_2d: { type: "ARRAY", items: { type: "INTEGER" } }
+          },
+          required: ["page", "name", "box_2d"]
+        }
+      }
+    },
+    required: ["figures"]
+  };
+
+  for (let i = 0; i < pageCanvases.length && out.length < 12; i += 4) {
+    const batch = pageCanvases.slice(i, i + 4);
+    const parts = [{
+      text: `Найди на этих страницах лекции (${batch.map(b => "стр. " + b.pageNum).join(", ")}) учебные схемы, графики, диаграммы, чертежи и важные иллюстрации.
+НЕ выделяй обычный текст, заголовки, номера страниц и мелкие декоративные логотипы.
+Для каждой схемы верни page (номер страницы), name (короткое название на русском) и box_2d: [ymin, xmin, ymax, xmax] в координатах от 0 до 1000.`
+    }];
+    for (const p of batch) parts.push({ inlineData: { mimeType: p.mimeType, data: p.base64 } });
+
+    try {
+      const res = await callGemini(model, parts, schema, msgEl);
+      for (const f of (res.figures || [])) {
+        if (out.length >= 12) break;
+        const pObj = batch.find(b => b.pageNum === f.page) || batch[0];
+        const b = f.box_2d;
+        if (!pObj || !Array.isArray(b) || b.length !== 4) continue;
+        let [ymin, xmin, ymax, xmax] = b.map(Number);
+        if (ymax <= ymin || xmax <= xmin || (ymax - ymin) < 60 || (xmax - xmin) < 60) continue;
+        const pad = 12;
+        ymin = Math.max(0, ymin - pad); xmin = Math.max(0, xmin - pad);
+        ymax = Math.min(1000, ymax + pad); xmax = Math.min(1000, xmax + pad);
+
+        const cw = pObj.canvas.width, ch = pObj.canvas.height;
+        const sx = Math.round((xmin / 1000) * cw), sy = Math.round((ymin / 1000) * ch);
+        const sw = Math.max(1, Math.round(((xmax - xmin) / 1000) * cw));
+        const sh = Math.max(1, Math.round(((ymax - ymin) / 1000) * ch));
+        const crop = document.createElement("canvas");
+        crop.width = sw; crop.height = sh;
+        crop.getContext("2d").drawImage(pObj.canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+        const dataUrl = crop.toDataURL("image/jpeg", 0.88);
+        out.push({ name: f.name || `Схема (стр. ${pObj.pageNum})`, mimeType: "image/jpeg", base64: dataUrl.split(",")[1], dataUrl });
+      }
+    } catch {}
+  }
+  return out;
+}
+
+/* ---------- Рендер Markdown + KaTeX ---------- */
 const MATH_RE = /\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$|\\\[([\s\S]+?)\\\]|\\\(([^\n]+?)\\\)/g;
-function fixMath(s){ return String(s ?? "").replace(/\$\$([^$\n]+?)\$(?!\$)/g, (_,b)=>`$$${b}$$`).replace(/(^|[\s(])\$([^$\n]+?)\$\$(?=[\s.,;:!?)|]|$)/gm, (_,p,b)=>`${p}$$${b}$$`); }
+function fixMath(s){
+  return String(s ?? "")
+    .replace(/\$\$([^$\n]+?)\$(?!\$)/g, (_,b)=>`$$${b}$$`)
+    .replace(/(^|[\s(])\$([^$\n]+?)\$\$(?=[\s.,;:!?)|]|$)/gm, (_,p,b)=>`${p}$$${b}$$`);
+}
 function katexHtml(tex, display){
-  if (window.katex && typeof katex.renderToString === "function") { try { return katex.renderToString(tex.trim(), { displayMode: display, throwOnError: false, strict: false }); } catch {} }
+  if (window.katex && typeof katex.renderToString === "function") {
+    try { return katex.renderToString(tex.trim(), { displayMode: display, throwOnError: false, strict: false }); } catch {}
+  }
   return esc(display ? `$$${tex}$$` : `$${tex}$`);
 }
 function extractMathSlots(str, slots){
@@ -243,7 +729,10 @@ function extractMathSlots(str, slots){
     return `@@M${idx}@@`;
   });
 }
-function textWithMath(str){ const slots = []; return esc(extractMathSlots(str, slots)).replace(/@@M(\d+)@@/g, (_, i) => katexHtml(slots[Number(i)].tex, slots[Number(i)].d)); }
+function textWithMath(str){
+  const slots = [];
+  return esc(extractMathSlots(str, slots)).replace(/@@M(\d+)@@/g, (_, i) => katexHtml(slots[Number(i)].tex, slots[Number(i)].d));
+}
 
 function mdToHtml(md, images, noteId){
   const slots = [];
@@ -264,14 +753,22 @@ function mdToHtml(md, images, noteId){
     const delBtn = noteId ? `<button class="fig-del" onclick="removeFigure('${noteId}',${i})">✕ Убрать</button>` : "";
     return `<figure><img src="${im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><span><b>Схема ${i+1}.</b> ${esc(im.name)}</span>${delBtn}</figcaption></figure>`;
   });
-  h = h.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>");
-  h = h.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`(.*?)`/g,"<code>$1</code>");
-  h = h.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul>${m}</ul>`);
+  h = h.replace(/^#### (.*)$/gm,"<h4>$1</h4>")
+       .replace(/^### (.*)$/gm,"<h3>$1</h3>")
+       .replace(/^## (.*)$/gm,"<h2>$1</h2>")
+       .replace(/^# (.*)$/gm,"<h1>$1</h1>")
+       .replace(/^---$/gm,"<hr>");
+  h = h.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
+       .replace(/\*(.*?)\*/g,"<em>$1</em>")
+       .replace(/`(.*?)`/g,"<code>$1</code>");
+  h = h.replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g, m=>`<ul>${m.replace(/\n/g,"")}</ul>`);
+  h = h.replace(/(<\/(?:h[1-4]|ul|div|figure)>|<hr>)\s*\n+/g, "$1");
   h = h.replace(/\n{2,}/g,"<br><br>").replace(/\n/g,"<br>");
   return h.replace(/@@M(\d+)@@/g, (_,i)=>katexHtml(slots[Number(i)].tex, slots[Number(i)].d));
 }
 function zoomSrc(src){ $("#imgModalPic").src = src; $("#imgModal").classList.add("on"); }
 
+/* ---------- Навигация и вьюхи ---------- */
 function show(v){
   curView = v; store.set("view", v);
   document.querySelectorAll(".view").forEach(e => e.classList.toggle("on", e.id === "v-" + v));
@@ -301,12 +798,21 @@ function renderSideOnly(){
   const list = q ? fullList.filter(n => (lecOf(n) + " " + n.title + " " + (n.full_md||"")).toLowerCase().includes(q)) : fullList;
   const el = $("#sideBtns"); if (el) el.innerHTML = renderSideButtons(list, fullList);
 }
+function toggleMobList(){
+  mobileListOpen = !mobileListOpen;
+  const side = $("#side");
+  side.classList.toggle("mob-open", mobileListOpen);
+  side.classList.toggle("mob-closed", !mobileListOpen);
+  const btn = $("#mobListToggle");
+  if (btn) btn.textContent = mobileListOpen ? "✕ Свернуть" : `☰ Все (${subNotes().length})`;
+}
 
 function renderQs(){
   const fullList = subNotes(), side = $("#side"), qcard = $("#qcard");
   if (!fullList.length) {
+    side.classList.remove("mob-open"); side.classList.add("mob-closed");
     side.innerHTML = `<div class="lec">${esc(curSub()?.name)}</div><div class="muted" style="font-size:13px;padding:6px">Пусто</div>`;
-    qcard.innerHTML = `<div style="text-align:center;padding:22px 8px"><span class="pill">${esc(curSub()?.name)}</span>
+    qcard.innerHTML = `<div style="text-align:center;padding:24px 10px"><span class="pill">${esc(curSub()?.name)}</span>
       <h2 style="margin-top:10px">В этом предмете пока нет лекций и вопросов</h2>
       <p class="muted">Загрузи файл лекции или архив — сайт автоматически разделит лекцию на отдельные вопросы.</p>
       <button class="btn pri" onclick="show('upload')">📤 Загрузить файл</button></div>`;
@@ -318,11 +824,19 @@ function renderQs(){
   store.set("curNoteId", curNoteId);
   const idx = fullList.findIndex(n => n.id === curNoteId), n = fullList[idx];
 
-  side.innerHTML = `<input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск..." oninput="searchQuery=this.value;renderSideOnly();">
+  side.classList.toggle("mob-open", mobileListOpen);
+  side.classList.toggle("mob-closed", !mobileListOpen);
+  side.innerHTML = `
+    <div class="mob-bar">
+      <button class="mob-toggle" id="mobListToggle" onclick="toggleMobList()">${mobileListOpen ? "✕ Свернуть" : `☰ Все (${fullList.length})`}</button>
+    </div>
+    <input class="sbox" value="${esc(searchQuery)}" placeholder="🔍 Поиск по вопросам..." oninput="searchQuery=this.value;renderSideOnly();">
     <div id="sideBtns">${renderSideButtons(list, fullList)}</div>`;
 
-  const act = side.querySelector(".qbtn.on");
-  if (act && getComputedStyle(side).display === "flex") side.scrollLeft = act.offsetLeft - side.clientWidth / 2 + act.offsetWidth / 2;
+  const strip = $("#sideBtns"), act = side.querySelector(".qbtn.on");
+  if (act && !mobileListOpen && strip && getComputedStyle(strip).flexDirection === "row") {
+    strip.scrollLeft = act.offsetLeft - strip.clientWidth / 2 + act.offsetWidth / 2;
+  }
 
   const prev = fullList[idx-1], next = fullList[idx+1], ncCount = allCards.filter(c => c.note_id === n.id).length;
   let bodyHtml = "";
@@ -337,12 +851,11 @@ function renderQs(){
     if (unused.length) {
       bodyHtml += `<h3>Схемы и графики</h3>` + unused.map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><span><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</span>${noteMode==='full'?`<button class="fig-del" onclick="removeFigure('${n.id}',${x.i})">✕ Убрать</button>`:""}</figcaption></figure>`).join("");
     }
+    if (!bodyHtml.trim()) {
+      bodyHtml = `<p class="muted">Содержимое пока пустое. ${noteMode === "short" ? "Нажми «↻ Подробнее» для генерации шпаргалки." : ""}</p>`;
+    }
   } else if (noteMode === "raw") bodyHtml = `<div class="raw">${esc(n.raw_text)}</div>`;
   else bodyHtml = buildCardsHtml(n, fullList);
-
-  if ((noteMode === "short") && (!n.short_md || n.short_md.length < 300)) {
-    rebuildShort(n.id);
-  }
 
   qcard.innerHTML = `
     <div class="qhead">
@@ -412,6 +925,7 @@ async function removeFigure(noteId, figIdx){
   n.images[figIdx] = null; await dbPut("notes", n); renderQs();
 }
 
+/* ---------- Карточки ---------- */
 function buildCardsHtml(note, fullList){
   const curLec = lecOf(note);
   const lecNoteIds = new Set(fullList.filter(x => lecOf(x) === curLec).map(x => x.id));
@@ -466,10 +980,46 @@ function buildCardsHtml(note, fullList){
     <div style="margin-top:14px"><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:4px">Карточки (${base.length})</div>${groupedHtml}</div>`;
 }
 function renderCardRow(c){
-  return `<div class="c-row"><div><b>${c.known?'✅ ':''}${textWithMath(c.question)}</b><div class="muted" style="font-size:13.5px">${textWithMath(c.answer)}</div></div><button class="btn bad" style="padding:3px 7px;font-size:11.5px" onclick="delCard('${c.id}')">✕</button></div>`;
+  return `<div class="c-row"><div><b>${c.known?'✅ ':''}${textWithMath(c.question)}</b><div class="muted" style="font-size:13.5px">${textWithMath(c.answer)}</div></div><button class="btn bad" style="padding:4px 8px;font-size:12px;flex:none" onclick="delCard('${c.id}')">✕</button></div>`;
 }
 
-function openNote(id){ curNoteId=id; quiz=false; studyIdx=0; flipped=false; renderQs(); scrollTo(0,0); }
+async function moreCards(noteId){
+  const n = allNotes.find(x => x.id === noteId); if (!n) return;
+  const btn = $("#moreCardsBtn"); if (btn) { btn.disabled = true; btn.textContent = "⏳..."; }
+  try {
+    const existing = allCards.filter(c => c.note_id === noteId).map(c => c.question);
+    const schema = {
+      type: "OBJECT",
+      properties: {
+        flashcards: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: { question: { type: "STRING" }, answer: { type: "STRING" } },
+            required: ["question", "answer"]
+          }
+        }
+      },
+      required: ["flashcards"]
+    };
+    const src = (n.full_md || n.short_md || n.raw_text || "").slice(0, 40000);
+    const ai = await callGemini("gemini-3.5-flash-lite", [{ text: `Создай 6 новых качественных флеш-карточек (вопрос-ответ) по теме "${n.title}" для подготовки к экзамену.
+Используй LaTeX ($...$) для формул. Не повторяй эти вопросы: ${JSON.stringify(existing)}.
+
+Материал:
+${src}` }], schema);
+    for (const c of (ai.flashcards || [])) {
+      await dbPut("cards", { id: genId(), subject_id: curSubId, note_id: noteId, question: c.question, answer: c.answer, known: false, created_at: new Date().toISOString() });
+    }
+    await loadData();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    if ($("#moreCardsBtn")) { $("#moreCardsBtn").disabled = false; $("#moreCardsBtn").textContent = "+ Ещё 6 (ИИ)"; }
+  }
+}
+
+function openNote(id){ curNoteId=id; quiz=false; studyIdx=0; flipped=false; mobileListOpen=false; renderQs(); scrollTo(0,0); }
 function setMode(m){ noteMode=m; store.set("noteMode",m); quiz=false; renderQs(); }
 async function rateNote(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=n.rate===r?"":r; await dbPut("notes",n); renderQs(); } }
 async function deleteNote(id){ if(!confirm("Удалить вопрос?"))return; await dbDel("notes",id); for(const c of allCards.filter(x=>x.note_id===id)) await dbDel("cards",c.id); curNoteId=null; await loadData(); }
@@ -492,6 +1042,7 @@ async function delCard(id){ await dbDel("cards",id); await loadData(); }
   },{passive:true});
 })();
 
+/* ---------- Экзамен / Билет ---------- */
 function pickWeighted(pool){
   const copy=[...pool], out=[], need=Math.min(2,copy.length);
   while (out.length < need) {
@@ -506,16 +1057,16 @@ function renderExamStart(){
   clearInterval(timerId); examState=null;
   const list=subNotes(), lecs=subLectures();
   if (!list.length) { $("#exam").innerHTML=`<div class="card" style="text-align:center"><h2>Нет конспектов</h2><button class="btn pri" onclick="show('upload')">Загрузить</button></div>`; return; }
-  $("#exam").innerHTML=`<div class="card" style="text-align:center"><span class="pill">${esc(curSub()?.name)}</span><h1 style="margin-top:6px">Пробная карточка</h1>
-    <p class="muted">Вытяни ${Math.min(2,list.length)} вопроса для проверки.</p>
-    <div class="opts" style="margin-top:10px"><span>Лекции:</span>${lecs.map((l,i)=>`<label><input type="checkbox" class="ex-lec" value="${i}" checked> ${esc(l)}</label>`).join("")}</div>
-    <div class="opts"><span>Время:</span><label><input type="radio" name="tm" value="20"> 20м</label><label><input type="radio" name="tm" value="30" checked> 30м</label><label><input type="radio" name="tm" value="40"> 40м</label></div>
-    <button class="btn pri" style="padding:9px 18px;font-size:15px" onclick="startExam()">Вытянуть билет</button></div>`;
+  $("#exam").innerHTML=`<div class="card" style="text-align:center"><span class="pill">${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Пробный билет</h1>
+    <p class="muted">Вытяни ${Math.min(2,list.length)} вопроса с учётом сложных тем.</p>
+    <div class="opts" style="margin-top:12px"><span style="width:100%;font-size:13px" class="muted">Лекции:</span>${lecs.map((l,i)=>`<label><input type="checkbox" class="ex-lec" value="${i}" checked> ${esc(l)}</label>`).join("")}</div>
+    <div class="opts"><span class="muted" style="font-size:13px">Время:</span><label><input type="radio" name="tm" value="20"> 20м</label><label><input type="radio" name="tm" value="30" checked> 30м</label><label><input type="radio" name="tm" value="40"> 40м</label></div>
+    <button class="btn pri" style="padding:10px 20px;font-size:15px;margin-top:6px" onclick="startExam()">Вытянуть билет</button></div>`;
 }
 function startExam(){
   const lecs=subLectures(), chosen=new Set(Array.from(document.querySelectorAll(".ex-lec:checked")).map(c=>lecs[Number(c.value)]));
   const pool=subNotes().filter(n=>chosen.has(lecOf(n)));
-  if(!pool.length) return alert("Выбери лекцию!");
+  if(!pool.length) return alert("Выбери хотя бы одну лекцию!");
   const mins=Number(document.querySelector("input[name=tm]:checked").value||30);
   examState={picked:pickWeighted(pool),end:Date.now()+mins*60000,shown:false}; renderExam();
 }
@@ -530,30 +1081,41 @@ function renderExam(){
     $("#examAns").innerHTML=e.picked.map(n=>{
       const md=n.short_md||n.tldr||"", imgs=n.images||[], used=new Set([...md.matchAll(/\[\[FIG_(\d+)\]\]/g)].map(m=>Number(m[1])));
       const extra=imgs.map((im,i)=>({im,i})).filter(x=>!used.has(x.i)&&x.im).map(x=>`<figure><img src="${x.im.dataUrl}" onclick="zoomSrc(this.src)" alt=""><figcaption><b>Схема ${x.i+1}.</b> ${esc(x.im.name)}</figcaption></figure>`).join("");
-      return `<div class="card"><span class="pill">${esc(lecOf(n))}</span><h2 style="margin-top:6px">${esc(n.title)}</h2>
-      <div class="rate" style="margin:6px 0 8px"><span class="muted" style="font-size:13px">Оценка:</span>${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateExam('${n.id}','${k}')">${t}</button>`).join("")}</div>
+      return `<div class="card"><span class="pill">${esc(lecOf(n))}</span><h2 style="margin-top:8px">${esc(n.title)}</h2>
+      <div class="rate" style="margin:6px 0 10px">${Object.entries(RATE).map(([k,t])=>`<button class="${k} ${n.rate===k?'on':''}" onclick="rateExam('${n.id}','${k}')">${t}</button>`).join("")}</div>
       <div class="body">${mdToHtml(md,imgs)}${extra}</div>
-      <p style="margin-bottom:0"><button class="btn" onclick="curNoteId='${n.id}';noteMode='full';show('qs');">Полный ответ</button></p></div>`;
+      <p style="margin-bottom:0"><button class="btn" onclick="curNoteId='${n.id}';noteMode='full';show('qs');">Открыть полный ответ</button></p></div>`;
     }).join("");
   }
 }
 async function rateExam(id,r){ const n=allNotes.find(x=>x.id===id); if(n){ n.rate=r; await dbPut("notes",n); } renderExam(); }
 
+/* ---------- Загрузка файлов ---------- */
 function renderUpload(){
   $("#v-upload").innerHTML=`<div class="card" style="max-width:700px;margin:0 auto">
-    <span class="pill">${esc(curSub()?.name)}</span><h1 style="margin-top:6px">Загрузить лекции или архив</h1>
-    <p class="muted" style="font-size:13.5px">PDF, DOC/DOCX, PPT/PPTX, TXT и архивы ZIP, RAR, 7Z.</p>
-    <div class="drop"><input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md,.zip,.rar,.7z,.tar,.gz" onchange="onFilesPicked()"></div>
+    <span class="pill">${esc(curSub()?.name)}</span><h1 style="margin-top:8px">Загрузить лекции или архив</h1>
+    <p class="muted" style="font-size:13.5px;margin-top:4px">PDF, DOCX, PPTX, ODT, ODP, TXT, MD и архивы ZIP, RAR, 7Z.</p>
+    <div class="drop" id="dropZone"><input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.odt,.odp,.txt,.md,.zip,.rar,.7z,.tar,.gz" onchange="onFilesPicked()"></div>
     <div id="queueBox" class="hidden"></div>
-    <div style="margin-bottom:10px"><label class="muted" style="font-size:12px">Название лекции (необязательно)</label><input id="customLecInp" placeholder="Например: Лекция 4"></div>
+    <div style="margin-bottom:10px"><label class="muted" style="font-size:12.5px">Название лекции (необязательно)</label><input id="customLecInp" placeholder="Например: Лекция 4"></div>
     <div class="grid2">
-      <div><label class="muted" style="font-size:12px">Подробность</label><select id="detailLevel"><option value="short">Шпаргалка</option><option value="standard" selected>Стандарт</option><option value="detailed">Подробно</option></select></div>
-      <div><label class="muted" style="font-size:12px">Модель</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Flash-Lite (быстро)</option><option value="gemini-3.8-flash">Flash (точнее схемы)</option></select></div>
+      <div><label class="muted" style="font-size:12.5px">Подробность</label><select id="detailLevel"><option value="short">Шпаргалка</option><option value="standard" selected>Стандарт</option><option value="detailed">Подробно</option></select></div>
+      <div><label class="muted" style="font-size:12.5px">Модель</label><select id="modelChoice"><option value="gemini-3.5-flash-lite" selected>Flash-Lite (быстро)</option><option value="gemini-3.8-flash">Flash (точнее схемы)</option></select></div>
     </div>
-    <label style="display:flex;align-items:center;gap:6px;font-size:13.5px;margin-bottom:12px;cursor:pointer"><input type="checkbox" id="splitQuestionsChk" style="width:auto" checked> Разбивать на отдельные вопросы</label>
-    <button class="btn pri" style="width:100%;padding:10px" onclick="runUploadQueue()">✨ Обработать файлы</button>
-    <div id="upMsg" class="def hidden" style="margin-top:10px"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="splitQuestionsChk" style="width:auto" checked> Разбивать на отдельные вопросы</label>
+    <button class="btn pri" id="upBtn" style="width:100%;padding:11px;font-size:15px" onclick="runUploadQueue()">✨ Обработать файлы</button>
+    <div id="upMsg" class="def hidden" style="margin-top:12px"></div>
   </div>`;
+
+  const dz = $("#dropZone");
+  if (dz) {
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("over"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault(); dz.classList.remove("over");
+      if (e.dataTransfer?.files?.length) { $("#fileInput").files = e.dataTransfer.files; onFilesPicked(); }
+    });
+  }
 }
 
 async function unpackArchive(name, buf){
@@ -585,22 +1147,26 @@ async function onFilesPicked(){
   pendingQueue = [];
   if (!files.length) { qBox.classList.add("hidden"); return; }
   const hasArchive = files.some(f => ARCHIVE_EXTS.has(f.name.toLowerCase().split(".").pop()));
-  if (!hasArchive && files.length === 1) { qBox.classList.add("hidden"); pendingQueue.push({ name: files[0].name, path: files[0].name, buf: await files[0].arrayBuffer(), checked: true }); return; }
-  msg.classList.remove("hidden"); msg.textContent = "⏳ Распаковываю архив...";
+  if (!hasArchive && files.length === 1) {
+    qBox.classList.add("hidden");
+    pendingQueue.push({ name: files[0].name, path: files[0].name, buf: await files[0].arrayBuffer(), checked: true });
+    return;
+  }
+  msg.classList.remove("hidden"); msg.textContent = "⏳ Распаковываю файлы...";
   try {
     for (const f of files) {
       const ext = f.name.toLowerCase().split(".").pop(), buf = await f.arrayBuffer();
       if (ARCHIVE_EXTS.has(ext)) { for (const it of await unpackArchive(f.name, buf)) pendingQueue.push({ ...it, checked: true }); }
       else if (STUDY_EXTS.has(ext)) pendingQueue.push({ name: f.name, path: f.name, buf, checked: true });
     }
-    if (!pendingQueue.length) { msg.textContent = "⚠️ Файлов не найдено."; qBox.classList.add("hidden"); return; }
+    if (!pendingQueue.length) { msg.textContent = "⚠️ Подходящих учебных файлов не найдено."; qBox.classList.add("hidden"); return; }
     msg.classList.add("hidden"); renderQueueBox();
   } catch (e) { msg.textContent = "❌ Ошибка: " + e.message; qBox.classList.add("hidden"); }
 }
 
 function renderQueueBox(){
   const qBox = $("#queueBox"); qBox.classList.remove("hidden");
-  qBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px"><b>Найдено: ${pendingQueue.length}</b><button class="btn" style="padding:3px 8px;font-size:12px" onclick="toggleAllQueue()">Выбрать / снять</button></div>
+  qBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px"><b>Найдено: ${pendingQueue.length}</b><button class="btn" style="padding:4px 9px;font-size:12px" onclick="toggleAllQueue()">Выбрать / снять</button></div>
     <div class="q-list">${pendingQueue.map((it,i)=>`<label class="q-item"><input type="checkbox" ${it.checked?'checked':''} onchange="pendingQueue[${i}].checked=this.checked"><span>${esc(it.path)}</span></label>`).join("")}</div>`;
 }
 function toggleAllQueue(){ const allOn=pendingQueue.every(x=>x.checked); pendingQueue.forEach(x=>x.checked=!allOn); renderQueueBox(); }
@@ -657,6 +1223,9 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
   else {
     parts.push({ text: text.trim() ? prompt + "\n\n--- ТЕКСТ ---\n" + text.slice(0,250000) : prompt });
     for (const im of finalImages.filter(x=>x.mimeType!=="image/svg+xml").slice(0,8)) parts.push({ inlineData:{mimeType:im.mimeType,data:im.base64} });
+    if (!text.trim() && pageCanvases.length) {
+      for (const p of pageCanvases.slice(0,8)) parts.push({ inlineData:{mimeType:p.mimeType,data:p.base64} });
+    }
   }
 
   const ai = await callGemini(model, parts, schema, msgEl);
@@ -673,7 +1242,7 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
       if (finalImages[origIdx]) { idxMap[origIdx] = qImages.length; qImages.push({ name: finalImages[origIdx].name, dataUrl: finalImages[origIdx].dataUrl }); }
     }
     if (qi === 0 && finalImages.length && qs.every(x => !(x.figure_indices||[]).length && !/\[\[FIG_/.test(x.full_markdown||""))) {
-      finalImages.forEach(im => qImages.push({ name: im.name, dataUrl: im.dataUrl }));
+      finalImages.forEach((im, idx) => { idxMap[idx] = qImages.length; qImages.push({ name: im.name, dataUrl: im.dataUrl }); });
     }
     const remap = s => String(s||"").replace(/\[\[FIG_(\d+)\]\]/g, (_, k) => idxMap[Number(k)] !== undefined ? `[[FIG_${idxMap[Number(k)]}]]` : "");
 
@@ -700,10 +1269,12 @@ async function processSingleItem(item, detail, model, customLec, splitMode, msgE
 }
 
 async function runUploadQueue(){
-  if (!pendingQueue.length) { const f = $("#fileInput").files[0]; if (!f) return alert("Выбери файл!"); await onFilesPicked(); }
+  if (!pendingQueue.length) { const f = $("#fileInput")?.files?.[0]; if (!f) return alert("Выбери файл!"); await onFilesPicked(); }
   const todo = pendingQueue.filter(x => x.checked);
   if (!todo.length) return alert("Отметь файлы!");
-  const btn=$("#upBtn"), msg=$("#upMsg"); btn.disabled=true; msg.classList.remove("hidden");
+  const btn=$("#upBtn"), msg=$("#upMsg");
+  if (btn) btn.disabled=true;
+  msg.classList.remove("hidden");
   const detail=$("#detailLevel").value, model=$("#modelChoice").value;
   const customLec=$("#customLecInp").value.trim(), splitMode=$("#splitQuestionsChk").checked;
   let firstId = null, errs = [];
@@ -715,11 +1286,12 @@ async function runUploadQueue(){
       if (i < todo.length - 1) await new Promise(r => setTimeout(r, 1500));
     } catch (e) { errs.push(`${todo[i].name}: ${e.message}`); }
   }
-  btn.disabled = false;
+  if (btn) btn.disabled = false;
   if (firstId) { curNoteId = firstId; noteMode = "full"; await loadData(); }
   if (errs.length) msg.textContent = `⚠️ Ошибки: ` + errs.join("; "); else { pendingQueue = []; show("qs"); }
 }
 
+/* ---------- Настройки, Облако и Бэкап ---------- */
 async function renderSettings(){
   const savedKey = localStorage.getItem("sh_gemini_key") || "";
   const sbUrl = localStorage.getItem("sh_sb_url") || DEFAULT_SB_URL;
@@ -728,25 +1300,34 @@ async function renderSettings(){
   let cloudAuthBlock = isCloudActive() ? `
     <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div>☁️ <b>Облако:</b> ${esc(sbUser.email)}</div>
+        <div>☁️ <b>Облако подключено:</b> ${esc(sbUser.email)}</div>
         <button class="btn bad" style="padding:5px 12px;font-size:13px" onclick="sbLogout()">Выйти</button>
       </div>
-      <button class="btn pri" id="migBtn" style="margin-top:10px" onclick="migrateLocalToCloud()">⬆ Перенести локальное в облако</button>
+      <button class="btn pri" id="migBtn" style="margin-top:10px;width:100%" onclick="migrateLocalToCloud()">⬆ Перенести локальные конспекты в облако</button>
     </div>` : `
     <div style="background:var(--bg);padding:14px;border-radius:12px;border:1px solid var(--line);margin-top:10px">
+      <div class="muted" style="font-size:12.5px;margin-bottom:8px">Сейчас данные хранятся локально в браузере.</div>
       <div class="grid2"><input type="email" id="sbEmailInp" placeholder="Email"><input type="password" id="sbPassInp" placeholder="Пароль"></div>
-      <button class="btn pri" style="margin-top:8px" onclick="sbLogin()">Войти в облако</button>
-      <div id="sbAuthMsg" class="muted" style="font-size:13px;margin-top:6px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn pri" onclick="sbLogin()">Войти в облако</button>
+        <button class="btn" onclick="sbSignUp()">Регистрация</button>
+      </div>
+      <div id="sbAuthMsg" class="muted" style="font-size:13px;margin-top:8px"></div>
     </div>`;
 
   $("#v-set").innerHTML = `<div class="card" style="max-width:720px;margin:0 auto">
     <h2 style="margin-top:0">1. Ключ Gemini API</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:200px"><button class="btn pri" onclick="saveKey()">Сохранить</button></div>
-    <h2>2. Облачная синхронизация</h2>
-    <div class="grid2"><div><label style="font-size:12px">URL</label><input id="sbUrlInp" value="${esc(sbUrl)}"></div><div><label style="font-size:12px">Key</label><input type="password" id="sbKeyInp" value="${esc(sbKey)}"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="password" id="apiKeyInp" value="${esc(savedKey)}" placeholder="AIzaSy..." style="flex:1;min-width:180px"><button class="btn pri" onclick="saveKey()">Сохранить</button></div>
+    <h2>2. Облачная синхронизация (Supabase)</h2>
+    <div class="grid2"><div><label style="font-size:12px">URL</label><input id="sbUrlInp" value="${esc(sbUrl)}"></div><div><label style="font-size:12px">Anon Key</label><input type="password" id="sbKeyInp" value="${esc(sbKey)}"></div></div>
     <button class="btn" onclick="saveSbKeys()">Сохранить параметры</button>${cloudAuthBlock}
-    <h2>3. Предмет</h2>
-    <div style="display:flex;gap:8px;align-items:center"><span><b>${esc(curSub()?.name)}</b></span>${subjects.length>1?`<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>`:""}</div>
+    <h2>3. Текущий предмет</h2>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span><b>${esc(curSub()?.name)}</b></span>${subjects.length>1?`<button class="btn bad" onclick="deleteCurrentSubject()">Удалить предмет</button>`:""}</div>
+    <h2>4. Резервная копия (JSON)</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="exportBackup()">⬇ Скачать копию</button>
+      <label class="btn" style="display:inline-block">⬆ Восстановить из файла<input type="file" accept=".json" style="display:none" onchange="importBackup(this)"></label>
+    </div>
   </div>`;
 }
 
@@ -754,15 +1335,26 @@ function saveKey(){ const v=$("#apiKeyInp").value.trim(); localStorage.setItem("
 function saveSbKeys(){
   localStorage.setItem("sh_sb_url", $("#sbUrlInp").value.trim() || DEFAULT_SB_URL);
   localStorage.setItem("sh_sb_key", $("#sbKeyInp").value.trim());
-  initSupabase(); alert("Сохранено!"); renderSettings();
+  initSupabase(); alert("Параметры сохранены!"); renderSettings();
 }
 async function sbLogin(){
   const email = $("#sbEmailInp").value.trim(), pass = $("#sbPassInp").value.trim(), msg = $("#sbAuthMsg");
   if (!email || !pass) return alert("Введи email и пароль!");
   if (!sbClient) initSupabase();
+  if (!sbClient) return alert("Сначала введи и сохрани Supabase Anon Key!");
   const { data, error } = await sbClient.auth.signInWithPassword({ email, password: pass });
   if (error) { msg.textContent = "❌ " + error.message; return; }
   sbUser = data.user; await loadData(); renderSettings(); alert("Вход выполнен!");
+}
+async function sbSignUp(){
+  const email = $("#sbEmailInp").value.trim(), pass = $("#sbPassInp").value.trim(), msg = $("#sbAuthMsg");
+  if (!email || !pass) return alert("Введи email и пароль!");
+  if (!sbClient) initSupabase();
+  if (!sbClient) return alert("Сначала введи и сохрани Supabase Anon Key!");
+  const { data, error } = await sbClient.auth.signUp({ email, password: pass });
+  if (error) { msg.textContent = "❌ " + error.message; return; }
+  if (data.session) { sbUser = data.user; await loadData(); renderSettings(); alert("Аккаунт создан и выполнен вход!"); }
+  else msg.textContent = "✉️ Проверь почту для подтверждения регистрации.";
 }
 async function sbLogout(){ if (sbClient) await sbClient.auth.signOut(); sbUser = null; await loadData(); renderSettings(); }
 async function migrateLocalToCloud(){
@@ -773,9 +1365,30 @@ async function migrateLocalToCloud(){
     for(const x of n) await sbClient.from("notes").upsert({ ...x, user_id: sbUser.id });
     for(const x of c) await sbClient.from("cards").upsert({ ...x, user_id: sbUser.id });
     alert("Перенесено в облако!"); await loadData();
-  } catch(e) { alert("Ошибка: " + e.message); } finally { if(btn){btn.disabled=false;btn.textContent="⬆ Перенести локальное в облако";} }
+  } catch(e) { alert("Ошибка: " + e.message); } finally { if(btn){btn.disabled=false;btn.textContent="⬆ Перенести локальные конспекты в облако";} }
 }
 async function deleteCurrentSubject(){ if(!confirm(`Удалить предмет «${curSub()?.name}»?`))return; await dbDel("subjects",curSubId); for(const n of subNotes())await dbDel("notes",n.id); for(const c of subCards())await dbDel("cards",c.id); curSubId=null; curNoteId=null; await loadData(); }
+
+async function exportBackup(){
+  const data = { version: 1, exported_at: new Date().toISOString(), subjects, notes: allNotes, cards: allCards };
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `studyhub-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function importBackup(inp){
+  const f = inp.files?.[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    for (const s of (data.subjects || [])) await dbPut("subjects", s);
+    for (const n of (data.notes || [])) await dbPut("notes", n);
+    for (const c of (data.cards || [])) await dbPut("cards", c);
+    await loadData(); alert("Резервная копия успешно восстановлена!");
+  } catch (e) { alert("Ошибка импорта: " + e.message); }
+  inp.value = "";
+}
 
 (async () => {
   initSupabase();
